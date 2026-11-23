@@ -81,19 +81,21 @@ class SpatialGATAutoencoder(nn.Module):
 
     def __init__(
         self,
-        in_channels: int = 10,
+        in_channels: int = 4,
         hidden_dim: int = 16,
         latent_dim: int = 2,
         heads: int = 2,
+        dropout: float = 0.0,
     ):
         super().__init__()
         self.in_channels = in_channels
         self.hidden_dim = hidden_dim
         self.latent_dim = latent_dim
+        self.dropout = float(dropout)
 
         # Encoder: 2-layer Graph Attention Network extracting edge attention weights
-        self.conv1 = GATConv(in_channels, hidden_dim, heads=heads, concat=True)
-        self.conv2 = GATConv(hidden_dim * heads, latent_dim, heads=1, concat=False)
+        self.conv1 = GATConv(in_channels, hidden_dim, heads=heads, concat=True, dropout=self.dropout)
+        self.conv2 = GATConv(hidden_dim * heads, latent_dim, heads=1, concat=False, dropout=self.dropout)
 
         # Decoder: Multi-Layer Perceptron reconstructing feature space bounded to [0.0, 1.0]
         self.decoder = nn.Sequential(
@@ -199,38 +201,36 @@ class SpatialGATAutoencoder(nn.Module):
         x_hat: torch.Tensor,
         socio_indices: list[int] | None = None,
         bio_indices: list[int] | None = None,
+        built_form_indices: list[int] | None = None,
+        micro_env_indices: list[int] | None = None,
+        channel_weights: torch.Tensor | None = None,
     ) -> dict[str, torch.Tensor]:
         """
-        DOMINANT-style error decomposition separating total reconstruction error into
-        Socioeconomic Friction and Biophysical Contrast (REV-5).
-
-        Parameters
-        ----------
-        x : torch.Tensor
-            Ground truth feature matrix (N, in_channels).
-        x_hat : torch.Tensor
-            Reconstructed feature matrix (N, in_channels).
-        socio_indices : list[int] | None, optional
-            Channel indices corresponding to socioeconomic physical indicators
-            [0: R_space, 1: NDBI, 2: A_amenity, 3: BSI, 4: E_night].
-        bio_indices : list[int] | None, optional
-            Channel indices corresponding to biophysical/environmental indicators
-            [5: NDVI, 6: LST_inv, 7: MNDWI, 8: PM25_inv, 9: AQI_inv].
-
-        Returns
-        -------
-        dict[str, torch.Tensor]
-            - friction_total: Total reconstruction error (N,).
-            - friction_socio: Socioeconomic friction (N,).
-            - friction_bio: Biophysical contrast (N,).
+        DOMINANT-style post-hoc error decomposition separating total node reconstruction error
+        across physical domains (Built Form vs. Micro-Environment in ADR 0005, or legacy socio/bio).
         """
-        if socio_indices is None:
-            socio_indices = [0, 1, 2, 3, 4]
-        if bio_indices is None:
-            bio_indices = [5, 6, 7, 8, 9]
-
         sq_diff = (x - x_hat) ** 2
+        if channel_weights is not None:
+            w = channel_weights.to(device=sq_diff.device, dtype=sq_diff.dtype).view(1, -1)
+            sq_diff = sq_diff * w
         total_friction = torch.sum(sq_diff, dim=1)
+
+        if built_form_indices is not None or micro_env_indices is not None:
+            bf_idx = list(built_form_indices or [])
+            me_idx = list(micro_env_indices or [])
+            bf_fric = torch.sum(sq_diff[:, bf_idx], dim=1) if bf_idx else torch.zeros_like(total_friction)
+            me_fric = torch.sum(sq_diff[:, me_idx], dim=1) if me_idx else torch.zeros_like(total_friction)
+            return {
+                "friction_total": total_friction,
+                "friction_built_form": bf_fric,
+                "friction_micro_env": me_fric,
+            }
+
+        if socio_indices is None:
+            socio_indices = list(range(min(5, x.shape[1])))
+        if bio_indices is None:
+            bio_indices = list(range(len(socio_indices), x.shape[1]))
+
         socio_friction = torch.sum(sq_diff[:, socio_indices], dim=1)
         bio_friction = torch.sum(sq_diff[:, bio_indices], dim=1)
 
@@ -244,26 +244,15 @@ class SpatialGATAutoencoder(nn.Module):
         self,
         edge_index: torch.Tensor,
         alpha: torch.Tensor,
+        exclude_self_loops: bool = False,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """
         Computes edge-level boundary friction (1 - alpha_ij) from learned GAT attention weights.
-
-        Parameters
-        ----------
-        edge_index : torch.Tensor
-            Directed graph edge index (2, E).
-        alpha : torch.Tensor
-            Attention coefficients (E, heads) or (E,).
-
-        Returns
-        -------
-        tuple[torch.Tensor, torch.Tensor]
-            - edge_index: Graph edge index (2, E).
-            - edge_friction: Mean edge boundary friction in [0.0, 1.0] of shape (E,).
         """
-        if alpha.dim() > 1:
-            mean_alpha = torch.mean(alpha, dim=1)
-        else:
-            mean_alpha = alpha
+        mean_alpha = torch.mean(alpha, dim=1) if alpha.dim() > 1 else alpha
+        if exclude_self_loops and edge_index.shape[1] > 0:
+            non_self = edge_index[0] != edge_index[1]
+            edge_index = edge_index[:, non_self]
+            mean_alpha = mean_alpha[non_self]
         edge_friction = 1.0 - mean_alpha
         return edge_index, edge_friction

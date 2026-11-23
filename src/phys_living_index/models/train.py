@@ -75,10 +75,8 @@ def train_step(
     else:
         loss_struct = torch.tensor(0.0, device=x.device)
 
-    total_loss = (
-        loss_weights.get("reconstruction", 1.0) * loss_recon
-        + loss_weights.get("structure", 0.1) * loss_struct
-    )
+    smooth_weight = float(loss_weights.get("structure", loss_weights.get("smoothness", 0.1)))
+    total_loss = loss_weights.get("reconstruction", 1.0) * loss_recon + smooth_weight * loss_struct
 
     total_loss.backward()
     optimizer.step()

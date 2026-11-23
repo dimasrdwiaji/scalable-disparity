@@ -56,10 +56,14 @@ def run_bottleneck_ablation(
     list[dict[str, Any]]
         Ablation report comparing MSE, Dirichlet structure loss, and cluster metrics per dimension.
     """
-    if latent_dims is None:
-        latent_dims = [2, 3, 4, 8]
-
     in_channels = x.shape[1]
+    if latent_dims is None:
+        latent_dims = [2, 3] if in_channels >= 5 else [2]
+    if any(d >= in_channels for d in latent_dims):
+        raise ValueError(
+            f"Bottleneck latent_dims {latent_dims} must stay strictly below in_channels={in_channels} "
+            "(d = D identity capacity is forbidden)."
+        )
     results: list[dict[str, Any]] = []
 
     for d in latent_dims:
