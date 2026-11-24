@@ -1,7 +1,7 @@
 # Urban Climate Vulnerability Index (UCVI) Configuration (ADR 0006)
 #
 # Defines the IPCC AR6 three-pillar structure (Hazard, Exposure, Physical Vulnerability),
-# BNPB-inspired open-EO hydro-impervious layers (HAND, LECZ, ESA WorldCover),
+# open-EO hydro-impervious layers (JRC Global Surface Water, HAND, LECZ, ESA WorldCover),
 # explicit exclusion of coarse Sentinel-5P NO2, unified MPI+ compositing parameters,
 # and H3 Res-8 vs. Res-7 scale-sensitivity audit settings.
 
@@ -19,15 +19,20 @@ spatial:
   dlst_ring_k: 5
   dlst_min_ring_cells: 10
 
-# Retired / excluded layers (ADR 0006: NO2 pixel is ~3.5x5.5 km ~= 26 H3 Res-8 cells)
+# Retired / excluded layers (ADR 0006: NO2 pixel is ~3.5x5.5 km ~= 26 H3 Res-8 cells;
+# hazard_slope_share captures upland landslide hills rather than lowland flood/runoff)
 excluded_layers:
   - "no2"
   - "night_lights"
   - "accessibility"
   - "population"
+  - "hazard_slope_share"
 
 hydro_impervious:
   gee_batch_size: 250
+  jrc_water:
+    asset: "JRC/GSW1_4/GlobalSurfaceWater"
+    scale_m: 30.0
   hand:
     asset: "MERIT/Hydro/v1_0_1"
     band: "hnd"
@@ -73,14 +78,14 @@ pillars:
             polarity: "higher_is_worse"
             native_scale_m: 100.0
             description: "Intra-urban local k=5 ring thermal anomaly (K)"
-      hydro_topographic:
+      flood_runoff:
         weight: 0.3333333333
         indicators:
-          - column: "water_frequency"
-            layer: "water"
+          - column: "jrc_water_occurrence"
+            layer: "jrc_water"
             polarity: "higher_is_worse"
-            native_scale_m: 20.0
-            description: "Whole-year Dynamic World / surface water occurrence share"
+            native_scale_m: 30.0
+            description: "38-year JRC Global Surface Water occurrence fraction (0-1)"
           - column: "hand_mean_m"
             layer: "hand"
             polarity: "lower_is_worse"
@@ -91,11 +96,6 @@ pillars:
             polarity: "higher_is_worse"
             native_scale_m: 30.0
             description: "Share of cell area below 5 m elevation (LECZ)"
-          - column: "hazard_slope_share"
-            layer: "topographic_hazard"
-            polarity: "higher_is_worse"
-            native_scale_m: 30.0
-            description: "Share of cell area with Copernicus GLO-30 slope > 15 deg"
           - column: "wc_impervious_share"
             layer: "worldcover"
             polarity: "higher_is_worse"
@@ -130,8 +130,8 @@ pillars:
   vulnerability:
     weight: 0.3333333333
     subdomains:
-      physical_sensitivity:
-        weight: 0.5
+      physical_vulnerability:
+        weight: 1.0
         indicators:
           - column: "res_share_lt50"
             layer: "buildings"
@@ -143,9 +143,6 @@ pillars:
             polarity: "lower_is_worse"
             native_scale_m: 0.5
             description: "25th-percentile nearest-neighbor residential roof spacing (m)"
-      adaptive_capacity_deficit:
-        weight: 0.5
-        indicators:
           - column: "ndvi"
             layer: "sentinel2"
             polarity: "lower_is_worse"

@@ -29,8 +29,10 @@ from ..data.gee import initialize_ee, reduce_image_over_cells, write_table_with_
 from ..data.gee_layers import (
     COPERNICUS_DEM_GLO30,
     ESA_WORLDCOVER,
+    JRC_SURFACE_WATER,
     MERIT_HYDRO,
     copernicus_lecz_image,
+    jrc_surface_water_image,
     merit_hydro_hand_image,
     worldcover_land_fractions_image,
 )
@@ -46,11 +48,10 @@ REQUIRED_PILLARS = ("hazard", "exposure", "vulnerability")
 REQUIRED_CACHED_LAYERS = (
     "landsat",
     "sentinel2",
-    "water",
-    "topographic_hazard",
     "pm25",
     "buildings",
     "settlement_class",
+    "jrc_water",
     "hand",
     "lecz",
     "worldcover",
@@ -124,6 +125,44 @@ def compute_dist_coast_km(
 # -----------------------------------------------------------------------------
 # Cache-first GEE layer builders (HAND, LECZ, ESA WorldCover)
 # -----------------------------------------------------------------------------
+
+
+def build_jrc_water_layer(
+    cells: Sequence[str],
+    ucvi_cfg: dict[str, Any],
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Extracts 38-year 30 m JRC Global Surface Water occurrence, seasonality, and recurrence."""
+    spatial = ucvi_cfg["spatial"]
+    jcfg = ucvi_cfg["hydro_impervious"]["jrc_water"]
+    batch_size = int(ucvi_cfg["hydro_impervious"].get("gee_batch_size", 250))
+
+    image = jrc_surface_water_image(spatial["bbox"])
+    reduced = reduce_image_over_cells(
+        image,
+        cells,
+        bands=["jrc_water_occurrence", "jrc_water_seasonality", "jrc_water_recurrence"],
+        scale=float(jcfg["scale_m"]),
+        reducer="mean",
+        extra_stats=("count",),
+        crs=spatial["utm_crs"],
+        batch_size=batch_size,
+    )
+    out = pd.DataFrame(
+        {
+            "jrc_water_occurrence": reduced["jrc_water_occurrence_mean"].clip(0.0, 1.0),
+            "jrc_water_seasonality": reduced["jrc_water_seasonality_mean"].clip(0.0, 12.0),
+            "jrc_water_recurrence": reduced["jrc_water_recurrence_mean"].clip(0.0, 1.0),
+        },
+        index=reduced.index,
+    )
+    out.index.name = "h3_index"
+    provenance = {
+        "layer": "jrc_water",
+        "asset": JRC_SURFACE_WATER,
+        "scale_m": float(jcfg["scale_m"]),
+        "crs": spatial["utm_crs"],
+    }
+    return out, provenance
 
 
 def build_hand_layer(
@@ -284,6 +323,7 @@ def ensure_ucvi_hydro_impervious_layers(
     """
     layer_dir = Path(layer_dir)
     builders = {
+        "jrc_water": build_jrc_water_layer,
         "hand": build_hand_layer,
         "lecz": build_lecz_layer,
         "worldcover": build_worldcover_layer,
@@ -361,8 +401,6 @@ def assemble_ucvi_features(
     selected_cols: dict[str, list[str]] = {
         "landsat": ["lst_k", "lst_n_clear", "lst_valid_frac", "lst_tier"],
         "sentinel2": ["ndvi", "s2_n_clear", "s2_valid_frac", "s2_tier"],
-        "water": ["water_frequency", "water_n_obs", "permanent_water_share"],
-        "topographic_hazard": ["hazard_slope_share", "terrain_safety_inv"],
         "pm25": ["pm25"],
         "buildings": [
             "building_count",
@@ -372,6 +410,7 @@ def assemble_ucvi_features(
             "building_compactness",
         ],
         "settlement_class": ["smod_code"],
+        "jrc_water": ["jrc_water_occurrence", "jrc_water_seasonality", "jrc_water_recurrence"],
         "hand": ["hand_mean_m", "hand_p10_m", "hand_share_lt2m"],
         "lecz": ["elev_mean_m", "lecz_share_lt5m", "dist_coast_km"],
         "worldcover": ["wc_impervious_share", "wc_veg_share", "wc_water_share"],
@@ -429,7 +468,16 @@ def assemble_ucvi_features(
     modelled_df = df[df["is_modelled"]]
     aux_cols = [
         c
-        for c in ("hand_p10_m", "hand_share_lt2m", "elev_mean_m", "dist_coast_km", "wc_veg_share", "wc_water_share")
+        for c in (
+            "jrc_water_seasonality",
+            "jrc_water_recurrence",
+            "hand_p10_m",
+            "hand_share_lt2m",
+            "elev_mean_m",
+            "dist_coast_km",
+            "wc_veg_share",
+            "wc_water_share",
+        )
         if c in df.columns and c not in active_indicator_cols
     ]
     missing_qa: dict[str, dict[str, Any]] = {}

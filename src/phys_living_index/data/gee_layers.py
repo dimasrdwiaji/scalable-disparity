@@ -669,3 +669,22 @@ def worldcover_land_fractions_image(
     veg = veg.toFloat().rename("wc_veg_share")
     water = lc.eq(water_class).toFloat().rename("wc_water_share")
     return imp.addBands(veg).addBands(water)
+
+
+
+def jrc_surface_water_image(bbox: Sequence[float]) -> Any:
+    """
+    38-year JRC Global Surface Water 30 m bands (1984-2021, zero optical-season cloud gaps):
+    - `jrc_water_occurrence`: long-term surface water occurrence fraction in [0, 1]
+    - `jrc_water_seasonality`: number of months water was present (0-12)
+    - `jrc_water_recurrence`: inter-annual water recurrence fraction in [0, 1]
+    Pixels where surface water was never detected are unmasked to 0.0.
+    """
+    import ee
+
+    region = _region(bbox)
+    gsw = ee.Image(JRC_SURFACE_WATER).clip(region)
+    occ = gsw.select("occurrence").unmask(0).toFloat().divide(100.0).rename("jrc_water_occurrence")
+    seas = gsw.select("seasonality").unmask(0).toFloat().rename("jrc_water_seasonality")
+    rec = gsw.select("recurrence").unmask(0).toFloat().divide(100.0).rename("jrc_water_recurrence")
+    return occ.addBands(seas).addBands(rec)

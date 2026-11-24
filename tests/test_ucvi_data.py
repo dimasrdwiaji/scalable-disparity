@@ -84,21 +84,12 @@ def _write_synthetic_layer_cache(layer_dir: Path, cells: list[str]) -> None:
 
     pd.DataFrame(
         {
-            "water_frequency": np.linspace(0.0, 0.25, n),
-            "water_n_obs": np.full(n, 30.0),
-            "water_valid_frac": np.full(n, 1.0),
-            "permanent_water_share": np.zeros(n),
+            "jrc_water_occurrence": np.linspace(0.0, 0.25, n),
+            "jrc_water_seasonality": np.linspace(0.0, 4.0, n),
+            "jrc_water_recurrence": np.linspace(0.0, 0.30, n),
         },
         index=idx,
-    ).to_parquet(layer_dir / "water.parquet")
-
-    pd.DataFrame(
-        {
-            "hazard_slope_share": np.linspace(0.0, 0.12, n),
-            "terrain_safety_inv": 1.0 - np.linspace(0.0, 0.12, n),
-        },
-        index=idx,
-    ).to_parquet(layer_dir / "topographic_hazard.parquet")
+    ).to_parquet(layer_dir / "jrc_water.parquet")
 
     pd.DataFrame({"pm25": np.linspace(32.0, 45.0, n)}, index=idx).to_parquet(
         layer_dir / "pm25.parquet"
@@ -153,10 +144,20 @@ def test_load_ucvi_config_declares_three_pillars_and_excludes_no2():
         for ind in sub["indicators"]
     ]
     assert "no2" not in active_cols
+    assert "hazard_slope_share" not in active_cols
     assert "pm25" in active_cols
+    assert "jrc_water_occurrence" in active_cols
     assert "hand_mean_m" in active_cols
     assert "lecz_share_lt5m" in active_cols
     assert "wc_impervious_share" in active_cols
+    # Flat 1/3 Vulnerability pillar: single subdomain holding all 3 indicators
+    v_subs = cfg["pillars"]["vulnerability"]["subdomains"]
+    assert len(v_subs) == 1
+    assert [i["column"] for i in next(iter(v_subs.values()))["indicators"]] == [
+        "res_share_lt50",
+        "res_nn_p25",
+        "ndvi",
+    ]
 
 
 def test_compute_dist_coast_km_uses_metric_crs_without_geographic_warnings():
@@ -198,14 +199,13 @@ def test_assemble_ucvi_features_excludes_no2_and_builds_finite_modelled_table(tm
     required = [
         "lst_k",
         "dlst_local_ring_k5",
-        "water_frequency",
+        "jrc_water_occurrence",
         "hand_mean_m",
         "hand_p10_m",
         "hand_share_lt2m",
         "elev_mean_m",
         "lecz_share_lt5m",
         "dist_coast_km",
-        "hazard_slope_share",
         "wc_impervious_share",
         "pm25",
         "residential_building_count",
@@ -272,5 +272,5 @@ def test_ensure_layers_raises_offline_when_cache_missing(tmp_path):
     cells = _synthetic_res8_grid()
     cfg = load_ucvi_config(REPO_ROOT / "configs" / "ucvi.yaml")
 
-    with pytest.raises(FileNotFoundError, match="hand.parquet"):
+    with pytest.raises(FileNotFoundError, match="jrc_water.parquet"):
         ensure_ucvi_hydro_impervious_layers(tmp_path, cells, cfg, fetch_missing=False)
