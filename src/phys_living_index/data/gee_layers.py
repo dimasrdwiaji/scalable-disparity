@@ -41,6 +41,8 @@ GHS_SMOD = "JRC/GHSL/P2023A/GHS_SMOD_V2-0"
 GHS_BUILT_S = "JRC/GHSL/P2023A/GHS_BUILT_S"
 GHS_BUILT_V = "JRC/GHSL/P2023A/GHS_BUILT_V"
 COPERNICUS_DEM_GLO30 = "COPERNICUS/DEM/GLO30_2024_1"
+MERIT_HYDRO = "MERIT/Hydro/v1_0_1"
+ESA_WORLDCOVER = "ESA/WorldCover/v200"
 MODIS_LST = "MODIS/061/MOD11A2"
 OPEN_BUILDINGS_TEMPORAL = "GOOGLE/Research/open-buildings-temporal/v1"
 
@@ -598,3 +600,72 @@ def open_buildings_floor_bands(
         .max(1)
     )
     return presence.addBands(presence.multiply(floors).rename("presence_floors"))
+
+
+
+# -----------------------------------------------------------------------------
+# UCVI BNPB-inspired hydro-impervious layers (ADR 0006, Ticket 01)
+# -----------------------------------------------------------------------------
+
+
+def merit_hydro_hand_image(
+    bbox: Sequence[float],
+    low_threshold_m: float = 2.0,
+) -> Any:
+    """
+    MERIT Hydro 90 m Height Above Nearest Drainage (HAND) bands (`hand_m`, `hand_lt2m`).
+
+    `hand_m` preserves physical height above nearest drainage in metres; `hand_lt2m` is a
+    binary 0/1 mask whose area-weighted mean equals the cell share below `low_threshold_m`.
+    """
+    import ee
+
+    region = _region(bbox)
+    hnd = ee.Image(MERIT_HYDRO).select("hnd").clip(region)
+    hand_m = hnd.rename("hand_m")
+    hand_lt2m = hnd.lt(low_threshold_m).toFloat().rename("hand_lt2m")
+    return hand_m.addBands(hand_lt2m)
+
+
+def copernicus_lecz_image(
+    bbox: Sequence[float],
+    lecz_threshold_m: float = 5.0,
+) -> Any:
+    """
+    Copernicus GLO-30 Low-Elevation Coastal Zone (LECZ) bands at native 30 m:
+    - `elev_m`: surface elevation (m)
+    - `lecz_lt5m`: binary 0/1 mask where elevation < `lecz_threshold_m`
+    - `ocean_share`: binary 0/1 mask where Copernicus Water Body Mask `WBM == 1` (ocean/sea)
+    """
+    import ee
+
+    region = _region(bbox)
+    glo = ee.ImageCollection(COPERNICUS_DEM_GLO30).filterBounds(region).mosaic()
+    dem = glo.select("DEM")
+    elev_m = dem.rename("elev_m")
+    lecz_lt5m = dem.lt(lecz_threshold_m).toFloat().rename("lecz_lt5m")
+    ocean_share = glo.select("WBM").eq(1).unmask(0).toFloat().rename("ocean_share")
+    return elev_m.addBands(lecz_lt5m).addBands(ocean_share)
+
+
+def worldcover_land_fractions_image(
+    bbox: Sequence[float],
+    impervious_class: int = 50,
+    veg_classes: Sequence[int] = (10, 20, 30, 40, 95),
+    water_class: int = 80,
+) -> Any:
+    """
+    ESA WorldCover 10 m binary land-cover masks (`wc_impervious_share`, `wc_veg_share`,
+    `wc_water_share`) whose area-weighted mean per H3 cell equals fractional cover in [0, 1].
+    """
+    import ee
+
+    region = _region(bbox)
+    lc = ee.ImageCollection(ESA_WORLDCOVER).filterBounds(region).mosaic().select("Map")
+    imp = lc.eq(impervious_class).toFloat().rename("wc_impervious_share")
+    veg = lc.eq(veg_classes[0])
+    for code in veg_classes[1:]:
+        veg = veg.Or(lc.eq(code))
+    veg = veg.toFloat().rename("wc_veg_share")
+    water = lc.eq(water_class).toFloat().rename("wc_water_share")
+    return imp.addBands(veg).addBands(water)

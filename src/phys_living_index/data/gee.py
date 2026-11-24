@@ -202,6 +202,7 @@ def _build_reducer(reducer: str, extra_stats: Sequence[str]) -> Any:
         "median": ee.Reducer.median,
         "mode": ee.Reducer.mode,
         "count": ee.Reducer.count,
+        "p10": lambda: ee.Reducer.percentile([10]),
     }
     if reducer not in SUPPORTED_REDUCERS:
         raise ValueError(f"Unsupported reducer {reducer!r}; choose from {SUPPORTED_REDUCERS}")

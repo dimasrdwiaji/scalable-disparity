@@ -1,0 +1,189 @@
+# Urban Climate Vulnerability Index (UCVI) Configuration (ADR 0006)
+#
+# Defines the IPCC AR6 three-pillar structure (Hazard, Exposure, Physical Vulnerability),
+# BNPB-inspired open-EO hydro-impervious layers (HAND, LECZ, ESA WorldCover),
+# explicit exclusion of coarse Sentinel-5P NO2, unified MPI+ compositing parameters,
+# and H3 Res-8 vs. Res-7 scale-sensitivity audit settings.
+
+version: "v1"
+study_area: "jabodetabek_karawang"
+region_config: "configs/default.yaml"
+
+spatial:
+  bbox: [106.35, -6.75, 107.65, -5.95]
+  h3_res: 8
+  parent_res: 7
+  utm_crs: "EPSG:32748"
+  urban_smod_codes: [21, 22, 23, 30]
+  min_building_count: 1
+  dlst_ring_k: 5
+  dlst_min_ring_cells: 10
+
+# Retired / excluded layers (ADR 0006: NO2 pixel is ~3.5x5.5 km ~= 26 H3 Res-8 cells)
+excluded_layers:
+  - "no2"
+  - "night_lights"
+  - "accessibility"
+  - "population"
+
+hydro_impervious:
+  gee_batch_size: 250
+  hand:
+    asset: "MERIT/Hydro/v1_0_1"
+    band: "hnd"
+    scale_m: 90.0
+    low_threshold_m: 2.0
+  lecz:
+    asset: "COPERNICUS/DEM/GLO30_2024_1"
+    scale_m: 30.0
+    lecz_threshold_m: 5.0
+  worldcover:
+    asset: "ESA/WorldCover/v200"
+    scale_m: 10.0
+    impervious_class: 50
+    veg_classes: [10, 20, 30, 40, 95]
+    water_class: 80
+
+composite:
+  normalization: "percentile_mpi"
+  mpi_mean: 100.0
+  mpi_std: 10.0
+  aggregation: "mpi_plus"
+  equal_pillar_weights: true
+  dirichlet_draws: 1000
+  dirichlet_perturbation: 0.20
+
+# IPCC AR6 Pillars: polarity indicates risk direction before orientation
+#   higher_is_worse: higher raw value = higher risk
+#   lower_is_worse:  lower raw value  = higher risk (inverted before MPI+)
+pillars:
+  hazard:
+    weight: 0.3333333333
+    subdomains:
+      thermal:
+        weight: 0.3333333333
+        indicators:
+          - column: "lst_k"
+            layer: "landsat"
+            polarity: "higher_is_worse"
+            native_scale_m: 100.0
+            description: "Multi-year dry-season Landsat 8/9 median LST (K)"
+          - column: "dlst_local_ring_k5"
+            layer: "derived"
+            polarity: "higher_is_worse"
+            native_scale_m: 100.0
+            description: "Intra-urban local k=5 ring thermal anomaly (K)"
+      hydro_topographic:
+        weight: 0.3333333333
+        indicators:
+          - column: "water_frequency"
+            layer: "water"
+            polarity: "higher_is_worse"
+            native_scale_m: 20.0
+            description: "Whole-year Dynamic World / surface water occurrence share"
+          - column: "hand_mean_m"
+            layer: "hand"
+            polarity: "lower_is_worse"
+            native_scale_m: 90.0
+            description: "Mean Height Above Nearest Drainage (m; MERIT Hydro)"
+          - column: "lecz_share_lt5m"
+            layer: "lecz"
+            polarity: "higher_is_worse"
+            native_scale_m: 30.0
+            description: "Share of cell area below 5 m elevation (LECZ)"
+          - column: "hazard_slope_share"
+            layer: "topographic_hazard"
+            polarity: "higher_is_worse"
+            native_scale_m: 30.0
+            description: "Share of cell area with Copernicus GLO-30 slope > 15 deg"
+          - column: "wc_impervious_share"
+            layer: "worldcover"
+            polarity: "higher_is_worse"
+            native_scale_m: 10.0
+            description: "ESA WorldCover 10 m built-up impervious surface fraction"
+      air_quality:
+        weight: 0.3333333333
+        indicators:
+          - column: "pm25"
+            layer: "pm25"
+            polarity: "higher_is_worse"
+            native_scale_m: 1113.2
+            description: "ACAG surface PM2.5 concentration (ug/m^3)"
+
+  exposure:
+    weight: 0.3333333333
+    subdomains:
+      residential_assets:
+        weight: 1.0
+        indicators:
+          - column: "res_building_density_km2"
+            layer: "derived"
+            polarity: "higher_is_worse"
+            native_scale_m: 0.5
+            description: "OSM-masked residential building density per km^2"
+          - column: "smod_code"
+            layer: "settlement_class"
+            polarity: "higher_is_worse"
+            native_scale_m: 1000.0
+            description: "GHSL Degree of Urbanisation settlement intensity class"
+
+  vulnerability:
+    weight: 0.3333333333
+    subdomains:
+      physical_sensitivity:
+        weight: 0.5
+        indicators:
+          - column: "res_share_lt50"
+            layer: "buildings"
+            polarity: "higher_is_worse"
+            native_scale_m: 0.5
+            description: "Share of masked residential building footprints < 50 m^2"
+          - column: "res_nn_p25"
+            layer: "buildings"
+            polarity: "lower_is_worse"
+            native_scale_m: 0.5
+            description: "25th-percentile nearest-neighbor residential roof spacing (m)"
+      adaptive_capacity_deficit:
+        weight: 0.5
+        indicators:
+          - column: "ndvi"
+            layer: "sentinel2"
+            polarity: "lower_is_worse"
+            native_scale_m: 10.0
+            description: "10 m Sentinel-2 dry-season median NDVI (canopy proxy)"
+
+resolution_audit:
+  res8_area_km2: 0.7373
+  res7_area_km2: 5.1613
+  res8_width_m: 922.0
+  res7_width_m: 2440.0
+  retired_reference:
+    no2:
+      native_pixel_area_km2: 19.25 # ~3.5 km x 5.5 km TROPOMI nadir footprint
+      native_scale_m: 4387.0
+      reason: "Dropped per ADR 0006 due to severe Change-of-Support mismatch on H3 Res-8"
+
+municipality_cv:
+  groups:
+    - "dki_jakarta"
+    - "tangerang"
+    - "bekasi"
+    - "depok"
+    - "bogor"
+    - "karawang"
+  border_buffer_ring_k: 1
+
+spillover_gbdt:
+  primary_engine: "lightgbm"
+  secondary_check: "xgboost"
+  neighbor_rings: [1, 2]
+  include_upstream_delta_z: true
+  exclude_raw_coordinates: true
+  targets:
+    thermal_regression: "lst_k"
+    thermal_sensitivity: "dlst_local_ring_k5"
+    flood_classification_global: "gfd_flooded_any"
+    flood_classification_dki: "bpbd_flood_any"
+  bootstrap_resamples: 1000
+  treeshap_enabled: true
+  random_seed: 42
