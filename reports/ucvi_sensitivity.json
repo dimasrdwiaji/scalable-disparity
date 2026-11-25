@@ -1,0 +1,113 @@
+{
+  "modelled_cells": 9248,
+  "ucvi_summary": {
+    "mean": 100.59,
+    "std": 6.4,
+    "median": 100.636,
+    "p10": 91.919,
+    "p90": 108.971,
+    "min": 85.88,
+    "max": 114.75,
+    "median_mpi_penalty": 0.11,
+    "p90_mpi_penalty": 0.335
+  },
+  "alternative_methods": {
+    "winsorized_minmax_mpi": {
+      "spearman_rho": 0.9783,
+      "top10_jaccard": 0.6637
+    },
+    "arithmetic_mean": {
+      "spearman_rho": 0.9997,
+      "top10_jaccard": 0.9723
+    },
+    "geometric_mean": {
+      "spearman_rho": 0.9865,
+      "top10_jaccard": 0.8102
+    },
+    "owa_risk_averse": {
+      "spearman_rho": 0.9916,
+      "top10_jaccard": 0.8049
+    },
+    "owa_risk_neutral": {
+      "spearman_rho": 0.9997,
+      "top10_jaccard": 0.9723
+    }
+  },
+  "dirichlet_mc": {
+    "draws": 1000,
+    "spearman_rho_median": 0.9986,
+    "spearman_rho_p05": 0.9934,
+    "spearman_rho_p95": 0.9999,
+    "top10_jaccard_median": 0.9092,
+    "top10_jaccard_p05": 0.7996,
+    "top10_jaccard_p95": 0.9786
+  },
+  "res8_vs_res7": {
+    "res7_parent_cells": 1791,
+    "spearman_rho": 0.928,
+    "top20_hotspot_jaccard": 0.6022
+  },
+  "cooccurrence": {
+    "hazard_overlap_counts": {
+      "n_modelled": 9248,
+      "zero_top20_hazards": 5174,
+      "single_top20_hazard": 2832,
+      "double_top20_hazards": 1008,
+      "triple_top20_hazards": 234,
+      "ge2_hazards_and_top20_vulnerability": 577,
+      "triple_hazard_and_top20_vulnerability": 133
+    },
+    "pairwise_top20": {
+      "thermal__x__flood_runoff": {
+        "overlap_cells": 369,
+        "overlap_pct": 3.99,
+        "lift_vs_independence": 0.998
+      },
+      "thermal__x__air_quality": {
+        "overlap_cells": 727,
+        "overlap_pct": 7.86,
+        "lift_vs_independence": 1.965
+      },
+      "thermal__x__exposure": {
+        "overlap_cells": 949,
+        "overlap_pct": 10.26,
+        "lift_vs_independence": 2.565
+      },
+      "thermal__x__vulnerability": {
+        "overlap_cells": 748,
+        "overlap_pct": 8.09,
+        "lift_vs_independence": 2.022
+      },
+      "flood_runoff__x__air_quality": {
+        "overlap_cells": 614,
+        "overlap_pct": 6.64,
+        "lift_vs_independence": 1.66
+      },
+      "flood_runoff__x__exposure": {
+        "overlap_cells": 378,
+        "overlap_pct": 4.09,
+        "lift_vs_independence": 1.022
+      },
+      "flood_runoff__x__vulnerability": {
+        "overlap_cells": 627,
+        "overlap_pct": 6.78,
+        "lift_vs_independence": 1.695
+      },
+      "air_quality__x__exposure": {
+        "overlap_cells": 957,
+        "overlap_pct": 10.35,
+        "lift_vs_independence": 2.587
+      },
+      "air_quality__x__vulnerability": {
+        "overlap_cells": 680,
+        "overlap_pct": 7.35,
+        "lift_vs_independence": 1.838
+      },
+      "exposure__x__vulnerability": {
+        "overlap_cells": 862,
+        "overlap_pct": 9.32,
+        "lift_vs_independence": 2.33
+      }
+    }
+  }
+}
