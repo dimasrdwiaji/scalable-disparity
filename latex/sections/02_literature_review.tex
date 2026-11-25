@@ -1,95 +1,113 @@
-\section{Literature Review: Indicator and Dataset Vetting}
+\section{Literature Review}
 
-Evaluating which open global indicators can detect intra-urban deprivation requires systematic vetting rather than assembling every available layer. This section reviews candidate physical, socioeconomic, and spatial-analysis proxies to answer \textbf{RQ1}, establishing which variables distort block-level living conditions and which physical indicators genuinely measure what they claim to measure across Indonesian urban settings.
+\subsection{Compound Living Vulnerability and Intra-Urban Inequality}
+Empirical research across global cities shows that environmental hazards and physical living deficits align closely with socioeconomic inequality. Lower-income and marginalized neighborhoods systematically experience stronger Surface Urban Heat Island (SUHI) intensity because they combine dense heat-retaining surfaces with sparse tree canopy \citep{Chakraborty2019b, Hsu2021}. Global satellite flood inventories likewise show that the share of people living inside historical floodplains has grown disproportionately in low- and middle-income countries \citep{Tellman2021}, while dense coastal settlements inside Low-Elevation Coastal Zones (LECZ) face rising sea-level and tidal inundation risks \citep{McGranahan2007}.
 
-\subsection{Area-Level Physical Deprivation and Gradual Consolidation}
-International deprivation frameworks such as the Integrated Deprived Area Mapping System (IDEAMAPS; \citealt{Thomson2020}), the Domains of Deprivation framework \citep{Abascal2022a}, and the English Indices of Deprivation \citep{MHCLG2019} separate neighborhood built conditions and micro-environmental quality from household income and demographic characteristics. That separation matters when monitoring physical infrastructure disparities, because asset-wealth surfaces predicted from survey targets and connectivity data, most prominently Meta's Relative Wealth Index \citep{Chi2022}, estimate household durable ownership rather than built housing adequacy \citep{Lilford2017}. Asset-based proxies therefore fall outside the physical domain examined here.
+In Jabodetabek, decades of private new-town development and gated enclaves have entrenched sharp side-by-side contrasts beside high-density informal \textit{kampungs} \citep{Firman2004, Mardhotillah2018, Wardhani2016}. Along Jakarta's northern coast and river corridors, rapid land subsidence driven by groundwater extraction compounds chronic fluvial and tidal (\textit{rob}) flooding in low-income settlements with limited drainage protection \citep{Padawangi2015, Takagi2016}. Informal settlements also consolidate incrementally rather than remaining static slums: residents replace timber walls with brick and concrete over time while narrow footpaths, small roof footprints, and lack of open setbacks persist \citep{Dovey2020}.
 
-Early remote sensing studies often reduced informal settlement mapping to a binary split between ``slum'' and ``formal'' areas \citep{Kuffer2016}. As \citet{Dovey2020} show, informal settlements rarely exist in a static binary state; households upgrade structures incrementally over time, replacing timber walls with brick and concrete while narrow alleys and lack of open setback remain unchanged. Greater Jakarta illustrates this gradual consolidation directly. Inner-city \textit{kampungs} adjacent to central districts such as Menteng and Cikini frequently contain multi-story brick dwellings beside narrow footpaths and formal apartment blocks \citep{Hidayati2020, Mardhotillah2018}, whereas suburban settlements in Tangerang range from semi-permanent riverside pockets near industrial corridors to consolidated neighborhoods bordering gated estates \citep{Wardhani2016}. Recognizing that graded reality, official municipal inventories in DKI Jakarta (Governor Regulation No.~90/2018) classify neighborhoods across four severity categories rather than a single cutoff, supporting continuous or multi-domain indicators over binary labels \citep{Abascal2022b}.
+The IPCC AR6 assessment of cities and settlements stresses that equitable adaptation requires locating where physical climate hazards intersect with structurally vulnerable housing \citep{Dodman2022}. Operationalizing this construct directly through the IPCC AR6 risk pillars---\textbf{Hazard ($H$)}, \textbf{Exposure ($E$)}, and \textbf{Vulnerability ($V$)} \citep{Reisinger2020}---also resolves a well-known construct-drift problem in deprived-area mapping \citep{Abascal2022a, Thomson2020}. An industrial estate or formal coastal neighborhood can suffer severe surface heat, flooding, and poor air quality without being an informal settlement. Separating physical vulnerability assessment from informal-settlement labels---and holding official \textit{Pergub~90} and \textit{KOTAKU} boundaries strictly outside the index---allows an unbiased test of whether marginalized communities shoulder a disproportionate share of compound risk.
 
-\subsection{Disqualified Proxies: Density Confounding, Coarse Sensors, and Why Accessibility Fails}
-Many open global layers reflect how large or busy a city is rather than inequality within it. In practice, off-the-shelf indicators mislead neighborhood mapping in three common ways. First, overall density is not the same thing as deprivation: luxury high-rise districts and crowded low-income \textit{kampungs} can both show high building density, so density alone cannot separate them \citep{Taubenbock2018}. Second, derived ratios become circular when both the numerator and denominator depend on the same underlying map: if a population grid already allocates people onto cells based on mapped buildings, dividing building area back by that population estimate repeats the building layer rather than measuring actual household crowding. Third, an indicator can flip meaning between dense city centers and the rural fringe \citep{Chakraborty2019a, Stewart2012}: a poor village surrounded by rice paddies or riverside trees looks cool and green in satellite images, whereas a wealthy commercial center looks hot and paved. Comparing neighborhoods only against their urban peers avoids this misleading flip. Across these checks, four physical proxy groups prove unsuitable for neighborhood deprivation mapping, alongside spatial accessibility metrics:
-
+\subsection{Open Earth Observation Vetting: Why Common Proxies Fail and Which Indicators Hold Up}
+Building a credible open-data vulnerability index requires systematic indicator vetting rather than stacking every freely available geospatial layer. Many widely used global proxies distort neighborhood living conditions in predictable ways:
 \begin{itemize}
-    \item \textbf{Building-allocated per-capita living space:} Population grids such as GHSL-POP \citep{Pesaresi2024, Schiavina2023} and WorldPop \citep{Stevens2015} disaggregate census counts to cells primarily using built-up footprint and volume. Dividing residential building volume back by that modeled population to estimate living space per person \citep{UNHabitat2020} creates a circular loop where both numerator and denominator come from the same building layer. The resulting ratio reflects the population model's allocation weights rather than true household crowding, yet intra-urban audits of this circularity in living-condition indices remain sparse.
-    \item \textbf{Nighttime light radiance (VIIRS):} Nighttime lights track regional economic output well \citep{Henderson2012, Mellander2015}, yet coarse pixel footprints, light spillover across neighboring areas, and bright city-center saturation obscure darker informal pockets embedded inside bright cities and bias comparisons across secondary towns \citep{Gibson2021, Zhao2019}.
-    \item \textbf{Coarse atmospheric, thermal, and elevation layers:} Satellite-derived fine particulate ($\text{PM}_{2.5}$) estimates operate near 1--5~km resolution suited to regional health studies rather than street-block disparity \citep{vanDonkelaar2021}. Similarly, 1~km MODIS thermal imagery averages across neighboring city blocks \citep{Voogt2003}, and unfiltered global elevation models read tall formal buildings as steep terrain slope \citep{Hawker2022}.
-    \item \textbf{Unmasked building coverage:} Raw building-footprint coverage mixes residential crowding together with large industrial warehouses, port terminals, and shopping malls \citep{Chamberlain2024, Jochem2021, Sirko2021}.
+    \item \textbf{Circular population-allocated ratios:} Gridded population datasets such as \texttt{GHS-POP} \citep{Pesaresi2024, Schiavina2023} and WorldPop \citep{Stevens2015} disaggregate census counts onto grid cells primarily using mapped building footprints and volumes. Dividing building area back by modeled population to estimate living space per person creates a circular ratio reflecting the population model's allocation weights rather than actual household crowding.
+    \item \textbf{Coarse sensors, blooming, and Change-of-Support mismatches:} Combining disparate raster resolutions introduces Modifiable Areal Unit Problem (MAUP) and Change-of-Support bias \citep{Fotheringham1991, Gotway2002, Openshaw1984}. Nighttime light radiance (VIIRS) tracks macro-economic output but suffers from spatial blooming and city-center saturation that obscure darker vulnerable pockets embedded inside bright cities \citep{Gibson2021, Zhao2019}. Likewise, $1\text{ km}$ MODIS thermal bands blur street-block heat hotspots \citep{Voogt2003}, and Sentinel-5P TROPOMI tropospheric nitrogen dioxide ($\text{NO}_2$, $\approx 3.5 \times 5.5\text{ km}$; \citealt{vanGeffen2022, Veefkind2012}) spans roughly 26 H3 Resolution-8 hexagons per pixel, creating severe support distortion.
+    \item \textbf{Unmasked non-residential footprints and elevation artifacts:} Raw building-footprint density mixes residential housing with factories, port terminals, and shopping malls \citep{Chamberlain2024}, while unfiltered global Digital Elevation Models (DEM) can mistake tall urban buildings for steep terrain slopes \citep{Hawker2022}.
+    \item \textbf{Rural--urban baseline flips:} Comparing raw vegetation greenness or surface temperature across mixed rural--urban extents misclassifies settlements because low-income rural villages surrounded by irrigated rice paddies appear cooler and greener than affluent urban districts \citep{Chakraborty2019a, Stewart2012}. Restricting analysis to an urban--peri-urban built-up mask eliminates this inversion.
+    \item \textbf{Inverted open service-proximity scores:} Pedestrian proximity metrics such as cumulative 15-minute counts \citep{Moreno2021} and Two-Step Floating Catchment Area (2SFCA) scores \citep{Geurs2004, Luo2003} break down in Indonesian cities for two reasons: OpenStreetMap (OSM) facility attributes thin out rapidly outside city cores \citep{BarringtonLeigh2017, Herfort2023}, and central Jakarta \textit{kampungs} sit beside clinics, schools, and transit lines as ``captive pedestrians'' without financial access to nearby private facilities, inverting socioeconomic rankings \citep{Hidayati2020}.
 \end{itemize}
 
-Standard pedestrian accessibility metrics---including cumulative 15-minute opportunity counts \citep{Handy1997, Hosford2022, Moreno2021, Weiss2018} and Two-Step Floating Catchment Area (2SFCA) scores \citep{Geurs2004, Luo2003}---are likewise excluded, even with street-network routing \citep{Boeing2017} and Overture Maps points of interest \citep{Overture2023, Overture2024}. Two barriers prevent open proximity scores from measuring true service access. First, crowdsourced facility attributes such as operator type, fees, bed counts, and sidewalk quality thin out rapidly beyond core city centers \citep{BarringtonLeigh2017, Herfort2023}.
+Once these disqualified proxies are removed, vetted open-EO datasets map cleanly onto the three IPCC AR6 pillars on an equal-area Uber H3 Discrete Global Grid System (DGGS; \citealt{Sahr2003, UberH3}):
+\begin{itemize}
+    \item \textbf{Hazard ($H$):} Multi-year clear-sky Landsat 8/9 Land Surface Temperature (LST, $100\text{ m}$ thermal resampled to $30\text{ m}$; \citealt{Malakar2018}), referenced against local urban-masked peer rings, resolves block-level thermal anomalies \citep{Stewart2012, Voogt2003}. Hydro-topographic flood susceptibility combines $30\text{ m}$ Joint Research Centre (JRC) Global Surface Water recurrence \citep{Pekel2016} and Copernicus GLO-30 terrain slope \citep{ESA_GLO30} with three hydrologically explicit open layers: Height Above Nearest Drainage (HAND) derived from MERIT Hydro \citep{Nobre2011, Renno2008, Yamazaki2019}, LECZ exposure ($<5\text{ m}$ elevation and coastal proximity; \citealt{McGranahan2007}), and $10\text{ m}$ European Space Agency (ESA) WorldCover impervious surface fraction driving pluvial runoff \citep{Zanaga2022}. For chronic air pollution, Atmospheric Composition Analysis Group (ACAG) surface $\text{PM}_{2.5}$ ($\approx 0.01^\circ$ / $\approx 1.1\text{ km}$; \citealt{Shen2024, vanDonkelaar2021}) aligns nearly one-to-one with H3 Resolution-8 cell width ($\approx 0.92\text{ km}$), avoiding the extreme scale mismatch of coarse $\text{NO}_2$ while permitting a direct H3 Resolution-7 ($\approx 5.16\text{ km}^2$) MAUP sensitivity check.
+    \item \textbf{Exposure ($E$):} OSM-masked Google Open Buildings footprints \citep{Sirko2021} and the Global Human Settlement Layer (GHSL) Settlement Model (\texttt{GHS-SMOD}; \citealt{Pesaresi2024, Schiavina2023}) capture residential built exposure and settlement degree without circular population grids.
+    \item \textbf{Physical Vulnerability ($V$):} Within masked residential zones, small-footprint roof share ($<50\text{ m}^2$, grounded in Indonesian planning standards SNI~03-1733-2004 [\citealt{SNI2004}] and local remote-sensing validation; \citealt{Kuffer2016, Najmi2022}) and tight nearest-neighbor roof spacing \citep{Jochem2021, Taubenbock2018} quantify physical sensitivity, while inverted $10\text{ m}$ Sentinel-2 Normalized Difference Vegetation Index (NDVI; \citealt{Drusch2012}) captures vegetative canopy deficit governing natural shading, evapotranspiration cooling, and stormwater infiltration \citep{Wong2021, Yu2020}.
+\end{itemize}
 
-Second, physical closeness reverses socioeconomic status in Indonesian cities. Central Jakarta \textit{kampungs} sit beside clinics, schools, markets, and transit lines, making residents ``captive pedestrians'' with dense nearby destinations yet constrained daily mobility \citep{Hidayati2020}, whereas wealthy gated estates often sit farther from commercial streets \citep{Firman2004}. Because open pins omit price and eligibility, proximity scores count private hospitals and schools that low-income households cannot afford, inverting deprivation rankings.
+Finally, positioning open EO layers against Indonesia's institutional risk system clarifies validation discipline. Under Perka BNPB No.~2/2012 \citep{BNPB2012}, \texttt{inaRISK} \citep{BNPB_inaRISK} generates national flood, flash-flood, landslide, drought, and coastal-erosion maps by combining official datasets from the Geospatial Information Agency (\textit{Badan Informasi Geospasial}, BIG \texttt{DEMNAS}; \citealt{BIG_DEMNAS}), the Meteorological, Climatological, and Geophysical Agency (BMKG), the Ministry of Environment and Forestry (KLHK), the Geological Agency (PVMBG), and the national disaster inventory (\texttt{DIBI}; \citealt{BNPB_DIBI}). Because \texttt{inaRISK}'s flood and landslide surfaces are themselves terrain- and rainfall-modeled indices, validating an open-EO flood score against \texttt{inaRISK} risks circularity. Non-circular physical validation requires observed historical flood footprints from the $250\text{ m}$ GFD \citep{Tellman2021} and municipal BPBD DKI flood-event records \citep{SatuDataJakarta}, while \texttt{inaRISK}'s omission of urban heat and chronic $\text{PM}_{2.5}$ marks the policy gap that an open-EO UCVI complements.
 
-\subsection{Vetting Built Form, the \texorpdfstring{50~m$^2$}{50 m2} Threshold, and Roof-Material Texture}
-Once factories, warehouses, ports, offices, and commercial halls mapped in OpenStreetMap (OSM) are removed and GHSL residential share is tracked conditionally to separate industrial encroachment \citep{Pesaresi2024}, building geometry provides clear physical signals inside urban cores \citep{Abascal2022b, Jochem2021b, Kuffer2016}. Two geometric indicators stand out from open building footprints: the share of \textbf{small-footprint residential buildings} and nearest-neighbor building spacing \citep{Jochem2021, Taubenbock2018}. Prior remote-sensing studies in Indonesian cities ground the small-footprint boundary around 50--60~m$^2$. \citet{Najmi2022} showed that filtering residential structures below 60~m$^2$ aligns footprint classifications closely with official Indonesian municipal slum maps, supporting local classifications in Bandung \citep{Leonita2018} and building-size criteria reviewed by \citet{Kuffer2016}. Under Indonesian residential planning standards (SNI 03-1733-2004; \citealt{SNI2004}), basic planned formal housing units anchor around dedicated multi-room starter footprints, whereas unbuffered self-built \textit{kampung} houses pack densely below 50~m$^2$ with tight gaps between roofs. Checking $<50\text{ m}^2$ alongside $<60\text{ m}^2$ ties footprint size directly to local housing form without relying on population ratios.
+\subsection{Combining Multi-Hazard Indicators Without Masking Deficits}
+Compound-event studies show that urban stressors amplify one another physically and socially: impervious concrete traps daytime heat, accelerates surface runoff, and worsens stagnant micro-climates \citep{Raymond2020, Tilloy2019, Ward2022, Zscheischler2018}. Yet combining physically distinct indicators into a single composite index is sensitive to normalization, weighting, and aggregation choices that can shift spatial rankings more strongly than the underlying data \citep{Greco2019, OECD2008, Tate2012}.
 
-Contrasting roof materials---corrugated metal, asbestos, and weathered patching versus uniform clay tiles or concrete---also signal housing deprivation \citep{Kuffer2016, Kuffer2016b, Wurm2017}. While individual \textit{kampung} roofs are smaller than a 10~m Sentinel-2 pixel, Gray-Level Co-occurrence Matrix (GLCM) statistics measure how sharply brightness changes between neighboring pixels across multi-pixel windows, capturing patch-level roof heterogeneity \citep{deMattos2021, Wurm2017b} without the radar layover distortions seen in dense blocks \citep{Wurm2017}. Because residential-masked Sentinel-2 GLCM remains sparsely tested against raw building density, it is retained strictly as a candidate indicator pending empirical screening.
+For heavily right-skewed or zero-inflated geospatial layers---such as building counts and surface-water recurrence---plain min-max scaling allows a handful of extreme cells to compress the remaining urban distribution near zero, while unbounded z-scores complicate bounded compositing \citep{Pollesch2016}. Empirical percentile ranks place every variable onto its exact relative position across urban cells and handle zero-inflated flood metrics cleanly, paired with winsorized min-max checks to verify tail behavior \citep{Tate2012}.
 
-\subsection{Micro-Environmental Baselines, Inequality Metrics, and Boundary Models}
-Raw vegetation and temperature readings mislead when dense urban blocks are compared against distant forests or rice paddies \citep{Chakraborty2019a, Stewart2012}. Referencing Sentinel-2 Normalized Difference Vegetation Index (NDVI) and Landsat land surface temperature ($\Delta\text{LST}$) against built-up urban baselines isolates within-city environmental inequity, showing where neighborhoods have less canopy and higher surface heat than comparable urban areas \citep{Chakraborty2019b, Hsu2021}. Neighborhood heat mapping therefore requires multi-year clear-sky 100~m Landsat 8/9 thermal composites rather than 1~km MODIS products that blur block-scale hotspots \citep{Voogt2003}; flood-frequency and wetness layers remain outside our scope.
+Weighting requires equal care. Data-driven schemes such as Principal Component Analysis (PCA), the Entropy Weight Method (EWM), and Criteria Importance Through Intercriteria Correlation (CRITIC) appear objective \citep{Diakoulaki1995, Zhu2020}, yet equate spatial variance with physical severity. If $\text{PM}_{2.5}$ is uniformly high across the Jakarta basin while elevation varies sharply between hills and coast, variance-based weights silently downweight chronic air pollution. Correlated inputs also cause implicit weight drift \citep{Becker2017}, and sample-dependent weights break comparability across regions. Equal normative weights audited with Monte Carlo Dirichlet weight perturbations maintain interpretability and transferability \citep{OECD2008, Tate2012}.
 
-Unweighted averages allow generous tree canopy to mask severe housing crowding, so each domain must be validated alone before testing penalty-adjusted aggregation that penalizes imbalance across domains \citep{Mazziotta2016, OECD2008}. On an urban-masked H3 grid, hexagonal Gini coefficients and Lorenz curves adapted from \texttt{greenR} \citep{Mahajan2024} and spatial Gini analysis \citep{Rey2013} summarize how unevenly living conditions vary across space. Since inequality metrics describe spatial spread rather than who lives in poor housing, they require known-group validation against official records.
+Finally, aggregation rules control compensability---whether a favorable score in one domain can offset an extreme deficit in another \citep{Greco2019}. Fully compensatory arithmetic averages mask severe single-hazard risks, allowing a flood-prone coastal \textit{kampung} with moderate daytime heat to score as merely average. The penalty-added $\text{MPI}^+$ ($\text{MPI}^+_i = M_i + S_i \cdot cv_i$, where $M_i$ is the mean, $S_i$ the standard deviation, and $cv_i = S_i / M_i$ on a standardized reference scale where higher values indicate worse risk; \citealt{Mazziotta2016}) penalizes imbalance directly so severe hazards push composite scores upward. Applying one unified $\text{MPI}^+$ formula consistently within sub-domains and across IPCC pillars avoids ad-hoc hybrid aggregation while enabling transparent sensitivity comparisons against arithmetic means, geometric means, and Ordered Weighted Averaging (OWA; \citealt{Malczewski2006, Yager1988}).
 
-To locate abrupt formal--informal transitions without label supervision, we benchmark an unsupervised Graph Attention Autoencoder (GAT-AE; \citealt{Salehi2020, Velickovic2018})---whose edge attention highlights abrupt jumps between neighboring hexagons \citep{Ding2019}---directly against Local Indicators of Spatial Association (LISA; \citealt{Anselin1995}) and linear spatial gradients under spatially blocked cross-validation \citep{Roberts2017}.
+\subsection{Modeling Cross-Variable Interplay, Spatial Spillovers, and Explainable Risk Drivers}
+Even a well-constructed composite index treats each hexagon as an isolated cell and does not quantify how indicators interact or spill across boundaries. Urban hazards propagate through distinct physical pathways \citep{Tilloy2019, Ward2022}. Surface heat transfers across $0.5$--$2\text{ km}$ neighborhoods through radiative and convective exchange between impervious surfaces and green patches \citep{Wang2025, Wong2021}, where local canopy loss can amplify heat far more severely inside tightly packed housing than in open blocks. Pluvial and fluvial flooding follows gravity from paved higher-elevation upstream zones into flat, low-HAND receiving basins \citep{Farahmand2023, Kazadi2024, Renno2008}. By contrast, $\text{PM}_{2.5}$ reflects mesoscale atmospheric transport across tens of kilometers rather than single-block morphology. Predicting composite UCVI directly from urban features would be circular (since those features compose UCVI) and would cancel out opposing physical signs between heat and flooding. Applying one standardized per-indicator spatial template separately to micro-scale thermal stress (LST) and observed flood incidence preserves each hazard's physics while keeping feature lags, validation folds, and spillover metrics directly comparable.
 
-\subsection{Conceptual Synthesis: Built Form vs. Micro-Environment Typology}
-Green canopy and housing quality do not always move together: a leafy peri-urban \textit{kampung} still lacks formal housing layout, while a paved downtown business block looks barren and hot without being a slum. Separating built form ($y+$ formal layout with larger, spaced dwellings vs.\ $y-$ tight, small-footprint housing) from micro-environment ($x+$ vegetated and cooler vs.\ $x-$ treeless and heat-stressed) captures these four distinct neighborhood types (Figure~\ref{fig:quadrant_typology}) and explains why both domains must be checked separately before combining them or testing spatial boundaries.
+Model selection should follow data structure and physical realism rather than algorithmic novelty. Classical spatial econometrics---such as the Spatial Durbin Model \citep{LeSage2009}---decomposes linear direct and indirect spillovers analytically, yet assumes linear, spatially stationary relationships that rarely hold across heterogeneous megacities. Conversely, graph neural networks such as \texttt{GraphSAGE} \citep{Hamilton2017} and Graph Attention Networks (\texttt{GAT} / \texttt{GATv2}; \citealt{Brody2022, Velickovic2018}) face over-smoothing \citep{Chen2020}, static attention collapse on uniform hexagonal grids, and hyperparameter fragility. Across 45 tabular benchmarks near $n \approx 10{,}000$ samples---matching Jabodetabek's 9,252 hexagons---GBDT implementations (\texttt{XGBoost} and \texttt{LightGBM}; \citealt{Chen2016, Ke2017}) consistently outperform deep neural networks because decision trees capture skewed distributions, sharp thresholds, and non-linear variable interactions natively \citep{Grinsztajn2022}. Augmenting tree ensembles with explicit spatial neighbor lags (\texttt{RFsp} and Geographical Random Forests; \citealt{Georganos2021, Hengl2018})---including 1-ring and 2-ring summaries plus directional upstream elevation contrast---captures non-linear cross-boundary spillovers using mature, transparent tools.
+
+Honest spatial validation is equally essential. Standard random $k$-fold cross-validation severely inflates accuracy on geospatial grids because neighboring hexagons share nearly identical climate and land-cover profiles \citep{Meyer2019, Ploton2020, Roberts2017}. Benchmarking local-only versus spatially lagged GBDTs under municipality-grouped spatial block cross-validation with a 1-ring border buffer tests directly whether learned spillover and interaction patterns generalize across administrative boundaries.
+
+To turn predictive models into actionable neighborhood diagnostics, cooperative game-theoretic attribution via SHapley Additive exPlanations (SHAP; \citealt{Lundberg2017}) quantifies each feature's exact contribution to every cell's predicted score. Exact \texttt{TreeSHAP} \citep{Lundberg2020} computes both column-level main effects and pairwise feature interactions directly on tree ensembles in seconds. Because spatially lagged GBDTs encode physical neighbor variables (\texttt{ring1\_*}, \texttt{ring2\_*}, and \texttt{upstream\_*}) rather than raw coordinates, summing \texttt{TreeSHAP} attributions across local versus neighbor columns yields an exact per-hotspot breakdown of \%~Local versus \%~Spillover drivers alongside key cross-variable interaction pairs. Spatial extensions such as \texttt{GeoShapley} \citep{Li2024} offer a complementary check when isolating spatially varying coordinate effects, while exact \texttt{TreeSHAP} directly identifies which modifiable local and neighboring physical attributes push each hotspot into the worst tier---laying the empirical foundation for future physically constrained nature-based adaptation scenarios such as coupled urban greening and non-roof depaving \citep{Alves2019, Hobbie2020, Marando2022, Zolch2017}.
+
+\subsection{Conceptual Framework Synthesis}
+Figure~\ref{fig:ucvi_framework} integrates the open-data vetting criteria, unified $\text{MPI}^+$ compositing, held-out equity and flood validation, and explainable spillover modeling into the operational framework; specific datasets and spatial scales are summarized in Table~\ref{tab:ucvi_datasets} (Section~3.2).
 
 \begin{figure}[htbp]
 \centering
 \resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[scale=0.95, every node/.style={font=\small}]
-    % Axes
-    \draw[->, thick] (-4.9,0) -- (4.9,0) node[right, align=left] {$x+$: Buffered Environment\\(Higher NDVI, Lower $\Delta$LST)};
-    \draw[<-, thick] (-4.9,0) -- (0,0);
-    \node[left, align=right] at (-4.9,0) {$x-$: Stressed Environment\\(Canopy Deficit, High $\Delta$LST)};
+\begin{tikzpicture}[
+    node distance=0.55cm and 0.9cm,
+    box/.style={draw, rounded corners=3pt, align=left, font=\footnotesize, inner sep=5pt, text width=4.3cm},
+    pillarH/.style={box, fill=red!6, draw=red!50!black},
+    pillarE/.style={box, fill=blue!6, draw=blue!50!black},
+    pillarV/.style={box, fill=orange!8, draw=orange!60!black},
+    proc/.style={box, fill=teal!6, draw=teal!50!black, text width=4.6cm},
+    outbox/.style={box, fill=gray!8, draw=black!65, text width=4.6cm},
+    arrow/.style={-{Stealth[length=2.2mm]}, thick, draw=black!70}
+]
+    % Column 1: Vetted Open EO Inputs
+    \node[pillarH] (H) {\textbf{Hazard ($H$)}\\[2pt]
+        $\bullet$ Landsat LST \& $\Delta\text{LST}$ (100~m)\\
+        $\bullet$ JRC Water, GLO-30, HAND,\\
+        \hspace{0.5em}LECZ, WorldCover (10--90~m)\\
+        $\bullet$ ACAG $\text{PM}_{2.5}$ ($\approx 1.1$~km)};
 
-    \draw[->, thick] (0,-3.2) -- (0,3.2) node[above, align=center] {$y+$: Formal Residential Fabric\\(Larger Footprints, Wider Spacing, Uniform Roofs)};
-    \draw[<-, thick] (0,-3.2) -- (0,0);
-    \node[below, align=center] at (0,-3.2) {$y-$: Informal Residential Fabric\\(Small-Footprint Buildings, Tight Packing, Mixed Roofs)};
+    \node[pillarE, below=of H] (E) {\textbf{Exposure ($E$)}\\[2pt]
+        $\bullet$ OSM-masked Open Buildings\\
+        $\bullet$ \texttt{GHS-SMOD} urban intensity};
 
-    % Quadrants
-    \node[draw, rounded corners, fill=green!6, text width=4.1cm, align=center] at (2.45, 1.7)
-        {\textbf{Quadrant I ($x+, y+$)}\\Formal Buffered Enclaves\\{\footnotesize Planned estates, tree canopy, cooler micro-climate}};
+    \node[pillarV, below=of E] (V) {\textbf{Physical Vulnerability ($V$)}\\[2pt]
+        $\bullet$ Small roofs ($<50\text{ m}^2$) \& spacing\\
+        $\bullet$ Canopy deficit ($1 - \text{NDVI}$, 10~m)};
 
-    \node[draw, rounded corners, fill=orange!8, text width=4.1cm, align=center] at (-2.45, 1.7)
-        {\textbf{Quadrant II ($x-, y+$)}\\Formal Hardscape Districts\\{\footnotesize Planned paved blocks, low canopy, urban heat stress}};
+    % Column 2: Composite & Spillover Models
+    \node[proc, right=of H, yshift=-0.4cm] (MPI) {\textbf{EDA \& Unified $\text{MPI}^+$ (RQ1)}\\[2pt]
+        $\bullet$ Individual maps \& co-occurrence\\
+        $\bullet$ Percentile ranks \& equal weights\\
+        $\bullet$ H3 Res-7 MAUP \& weight checks};
 
-    \node[draw, rounded corners, fill=blue!6, text width=4.1cm, align=center] at (2.45, -1.7)
-        {\textbf{Quadrant III ($x+, y-$)}\\Vegetated / Transitional Informal\\{\footnotesize Tight small-footprint housing inside greener peri-urban edges}};
+    \node[proc, right=of V, yshift=0.35cm] (GBDT) {\textbf{Interplay \& Spillovers (RQ2)}\\[2pt]
+        $\bullet$ Local-Only vs.\ Spatially Lagged GBDT\\
+        $\bullet$ Municipality Spatial Block CV (1-ring)\\
+        $\bullet$ Run~A: LST $\mid$ Run~B: Observed Flood};
 
-    \node[draw, rounded corners, fill=red!7, text width=4.1cm, align=center] at (-2.45, -1.7)
-        {\textbf{Quadrant IV ($x-, y-$)}\\Compound Urban Deprivation\\{\footnotesize Cramped inner-city \textit{kampungs} with canopy loss and heat stress}};
+    % Column 3: Outputs / Audits
+    \node[outbox, right=of MPI] (JUST) {\textbf{Unequal Burden Audit (RQ1)}\\[2pt]
+        $\bullet$ Held-out DKI \textit{Pergub~90} (RW)\\
+        $\bullet$ Held-out Karawang \textit{KOTAKU} (RT)\\
+        $\bullet$ LISA clusters \& hexagonal inequality};
+
+    \node[outbox, right=of GBDT] (SHAP) {\textbf{Explainable Attribution (RQ3)}\\[2pt]
+        $\bullet$ Exact \texttt{TreeSHAP} main \& interactions\\
+        $\bullet$ \%~Local vs.\ \%~Neighbor Spillover\\
+        $\bullet$ Worst-tier hotspot driver profiles};
+
+    % Arrows
+    \draw[arrow] (H.east) -- (MPI.west);
+    \draw[arrow] (E.east) -- (MPI.west);
+    \draw[arrow] (V.east) -- (MPI.west);
+    \draw[arrow] (MPI.east) -- (JUST.west);
+
+    \draw[arrow] (H.east) -- ++(0.35,0) |- (GBDT.west);
+    \draw[arrow] (V.east) -- (GBDT.west);
+    \draw[arrow] (GBDT.east) -- (SHAP.west);
 \end{tikzpicture}%
 }
-\caption{Physical typology separating residential built form ($y+$ formal vs. $y-$ informal) from intra-urban micro-environmental buffering ($x+$ vegetated/cool vs. $x-$ heat-stressed/treeless).}
-\label{fig:quadrant_typology}
+\caption{Operational framework for Urban Living Vulnerability (UCVI), linking vetted open Earth Observation indicators across IPCC AR6 pillars on urban-masked H3 Resolution-8 hexagons to individual exploration, unified $\text{MPI}^+$ compositing, and held-out equity auditing (RQ1), followed by standardized non-linear spillover modeling and exact \texttt{TreeSHAP} main and interaction attribution (RQ2--RQ3).}
+\label{fig:ucvi_framework}
 \end{figure}
-
-\subsection{Summary of Indicator and Dataset Vetting (RQ1)}
-Table~\ref{tab:vetting_matrix} summarizes the indicator-vetting outcomes addressing RQ1 and fixes the candidate input pool entering Stage~3 evaluation.
-
-\begin{table}[htbp]
-\centering
-\caption{Summary of Indicator and Open Global Dataset Vetting Outcomes (RQ1).}
-\label{tab:vetting_matrix}
-\footnotesize
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}p{2.8cm}@{}}
-\toprule
-\textbf{Indicator / Domain} & \textbf{Global Dataset} & \textbf{Primary Vetting Finding} & \textbf{Decision} & \textbf{Basis} \\
-\midrule
-Small-footprint residential buildings & Google / Vida Buildings + OSM mask & Separates informal subdivision ($<50$--$60\text{ m}^2$) from non-residential & \textbf{Retained} & \citet{Kuffer2016, Najmi2022} \\
-Nearest-neighbor roof spacing & Masked Open Buildings & Captures tight packing inside dense urban cores & \textbf{Retained} & \citet{Jochem2021, Taubenbock2018} \\
-Residential built-up share & EC JRC GHSL & Flags industrial/port encroachment (urban core conditional) & \textbf{Conditional} & \citet{Pesaresi2024} \\
-Roof-material texture (GLCM) & Sentinel-2 (10~m, masked) & Neighborhood heterogeneity proxy; SAR distortion avoided & \textbf{Candidate} & \citet{deMattos2021, Wurm2017b} \\
-Vegetative canopy (NDVI) & Sentinel-2 (10~m) & Urban-masked green deficit; flips in rural floodplains & \textbf{Retained} & \citet{Chakraborty2019b, Hsu2021} \\
-Intra-urban surface heat ($\Delta\text{LST}$) & Landsat 8/9 (100~m) & Urban-baseline heat anomaly; avoids 1~km MODIS blur & \textbf{Retained} & \citet{Chakraborty2019a, Voogt2003} \\
-Per-capita living space ($R_{\text{space}}$) & GHS-POP / WorldPop & Circular loop with input building volume & \textbf{Excluded} & \citet{Pesaresi2024, Stevens2015} \\
-Nighttime radiance ($E_{\text{night}}$) & NASA VIIRS & Spillover, core saturation, macro-density scaling & \textbf{Excluded} & \citet{Gibson2021, Zhao2019} \\
-Air quality ($\text{PM}_{2.5}$ / $\text{NO}_2$) & S5P / Open-Meteo & Too coarse ($\sim$1--5~km) for neighborhood contrast & \textbf{Excluded} & \citet{vanDonkelaar2021} \\
-Unmasked plan coverage / slope & Raw footprints / GLO-30 & Confounds malls/warehouses and tall towers as slope & \textbf{Excluded} & \citet{Chamberlain2024, Hawker2022} \\
-Service proximity (15-min / 2SFCA) & Overture / OSM POIs & Lacks affordability/quality; inverts in central \textit{kampungs} & \textbf{Excluded} & \citet{Herfort2023, Hidayati2020} \\
-\bottomrule
-\end{tabularx}
-\end{table}
