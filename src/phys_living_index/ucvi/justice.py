@@ -105,8 +105,12 @@ def assign_municipalities(
     cell_list = [str(c) for c in cells]
     pts = [Point(lng, lat) for lat, lng in (h3.cell_to_latlng(c) for c in cell_list)]
     pts_gdf = gpd.GeoDataFrame(index=pd.Index(cell_list, name="h3_index"), geometry=pts, crs="EPSG:4326")
-    adm = admin_gdf[[name_col, "geometry"]].to_crs("EPSG:4326")
+    adm = admin_gdf[[name_col, "geometry"]].to_crs("EPSG:4326").copy()
+    # Smaller enclosed cities (e.g. Kota Depok inside Kabupaten Bogor's un-punched polygon)
+    # must take priority over their enclosing regency when polygons overlap.
+    adm["_poly_area"] = adm.to_crs("EPSG:32748").geometry.area
     joined = gpd.sjoin(pts_gdf, adm, how="left", predicate="intersects")
+    joined = joined.sort_values("_poly_area", ascending=True, na_position="last")
     joined = joined[~joined.index.duplicated(keep="first")]
 
     admin_name = joined[name_col].reindex(cell_list)

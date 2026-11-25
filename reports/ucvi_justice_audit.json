@@ -90,14 +90,24 @@
       "lisa_hh_cells": 712
     },
     "bogor": {
-      "cells": 2559,
-      "ucvi_median": 99.74,
-      "ucvi_p90": 107.82,
-      "hazard_median": 98.52,
-      "exposure_median": 103.9,
-      "vulnerability_median": 98.73,
-      "top10_global_cells": 124,
-      "lisa_hh_cells": 625
+      "cells": 2284,
+      "ucvi_median": 98.37,
+      "ucvi_p90": 106.92,
+      "hazard_median": 97.55,
+      "exposure_median": 102.15,
+      "vulnerability_median": 97.63,
+      "top10_global_cells": 63,
+      "lisa_hh_cells": 395
+    },
+    "depok": {
+      "cells": 275,
+      "ucvi_median": 107.43,
+      "ucvi_p90": 109.86,
+      "hazard_median": 104.46,
+      "exposure_median": 110.86,
+      "vulnerability_median": 106.65,
+      "top10_global_cells": 61,
+      "lisa_hh_cells": 230
     },
     "dki_jakarta": {
       "cells": 797,
