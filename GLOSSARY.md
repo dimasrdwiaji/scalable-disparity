@@ -8,7 +8,7 @@ This glossary defines the standardized domain vocabulary for the **Urban Climate
 
 * **H3 Resolution 8 (Res-8)**: Discrete Global Grid System hexagonal cell averaging $\approx 0.737\text{ km}^2$ ($\approx 0.92\text{ km}$ flat-to-flat diameter). Primary spatial unit of analysis, chosen to match sub-kilometer surface hazards (`10–100 m`) and `~1.1 km` `PM2.5` while preserving neighborhood-scale climate justice contrasts (`Pergub 90` / `KOTAKU`).
 * **H3 Resolution 7 (Res-7) Scale-Sensitivity Check**: Parent H3 resolution ($\approx 5.16\text{ km}^2$, roughly sub-district / *kelurahan* scale; 7 Res-8 children per parent) evaluated alongside Res-8 in a data-driven hex-resolution and MAUP sensitivity audit.
-* **Urban Built-Up Mask**: Purely physical urban mask combining `GHS-SMOD` urban settlement classes (`{21, 22, 23, 30}`) with $\ge 1$ residential building remaining after OpenStreetMap non-residential polygon exclusions (`9,252` H3 Res-8 cells in Jabodetabek + Karawang; zero `GHS-POP` or `WorldPop` population gate).
+* **Urban Built-Up Mask**: Purely physical urban mask combining `GHS-SMOD` urban settlement classes (`{21, 22, 23, 30}`) with $\ge 1$ residential building remaining after OpenStreetMap non-residential polygon exclusions (`9,248` complete modelled H3 Res-8 cells in Jabodetabek + Karawang; zero `GHS-POP` or `WorldPop` population gate).
 * **Municipality-Grouped Spatial Block CV**: Leave-one-municipality/cluster-out cross-validation across DKI Jakarta, Tangerang, Bekasi, Depok, Bogor, and Karawang, excluding a 1-ring H3 spatial buffer along fold borders during training to prevent spatial autocorrelation leakage.
 
 ---
@@ -20,9 +20,9 @@ This glossary defines the standardized domain vocabulary for the **Urban Climate
   * **Hydro-Topographic Flood & Runoff Hazard**: Multi-indicator flood susceptibility combining `30 m` JRC Global Surface Water occurrence/seasonality (`water`), `30 m` Copernicus GLO-30 terrain slope (`topographic_hazard`), **Height Above Nearest Drainage (`HAND`)** (`30–90 m` vertical height above local drainage channel), **Low-Elevation Coastal Zone (`LECZ`)** exposure (`< 5 m` elevation and coastal proximity for *rob* / tidal flooding), and **`10 m` ESA WorldCover Impervious Surface Fraction** (surface sealing driving pluvial runoff).
   * **Chronic Air Pollution (`PM2.5`)**: Satellite-derived surface fine particulate matter (`ACAG V6.GL.02.04`, $\approx 1.1\text{ km}$). Retained as a chronic regional hazard inside `UCVI` and the Climate Justice audit, and intentionally excluded from local block-level spillover regressions.
 * **Exposure Pillar ($E$)**: Residential built assets physically located inside hazard zones, measured via OSM-masked residential building count/density (`Google Open Buildings`) and urban settlement intensity (`GHS-SMOD`).
-* **Physical Vulnerability Pillar ($V$)**: Propensity of residential fabric to suffer harm, combining:
-  * **Physical Sensitivity**: Small-footprint residential roof share (`res_share_lt50`, fraction of masked residential footprints $< 50\text{ m}^2$) and tight interstitial roof packing (`res_nn_p25`, inverted 25th-percentile nearest-neighbor distance among residential centroids).
-  * **Lack of Adaptive Capacity (Canopy Deficit)**: Inverted `10 m` Sentinel-2 median `NDVI` (`1 - NDVI`), capturing absence of cooling tree canopy, shading, and natural stormwater infiltration.
+* **Built Sensitivity Pillar ($V$, operationalizing IPCC AR6 Vulnerability)**: Propensity of residential fabric to suffer harm, combining:
+  * **Housing Sensitivity**: Small-footprint residential roof share (`res_share_lt50`, fraction of masked residential footprints $< 50\text{ m}^2$) and tight interstitial roof packing (`res_nn_p25`, inverted 25th-percentile nearest-neighbor distance among residential centroids).
+  * **Canopy Deficit**: Inverted `10 m` Sentinel-2 median `NDVI` (`1 - NDVI`), capturing absence of cooling tree canopy, shading, and natural stormwater infiltration.
 
 ---
 

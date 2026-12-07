@@ -1,70 +1,93 @@
 \section{Materials and Methodology}
 
-\subsection{Study Area}
-The study area covers the Greater Jakarta Metropolitan Region (\textit{Jabodetabek}) and Karawang Regency in West Java, Indonesia ($\approx 12{,}800\text{ km}^2$; $106.35^\circ\text{E}$--$107.65^\circ\text{E}$, $6.75^\circ\text{S}$--$5.95^\circ\text{S}$), projected to UTM Zone~48S for metric distance and area calculations (Figure~\ref{fig:study_area_map}). The region spans a subsiding coastal delta along Jakarta Bay, dense inner-city neighborhoods, suburban new towns across Tangerang, Depok, and Bekasi, peri-urban industrial corridors extending into Karawang, and upland slopes toward Bogor \citep{Firman2004, Takagi2016, Wardhani2016}. This metropolitan continuum captures both abrupt block-level contrasts between formal estates and informal \textit{kampungs} and wider peri-urban industrial growth within one contiguous boundary.
+Building on the framework in Section~2.5, this section introduces the study region, documents the vetted open datasets and how they are mapped onto uniform neighborhood tiles, and explains the composite scoring, equity audit, and spillover modeling steps.
 
-Beyond its physical diversity, the region offers independent validation records rarely available together in Global South megacities. Official municipal inventories delineate vulnerable informal settlements across mainland DKI Jakarta (Governor Regulation No.~90/2018, \textit{Pergub~90}: 438 \textit{Rukun Warga} [RW] units across four severity tiers) and Karawang Regency (\textit{KOTAKU}: 100 localized \textit{Rukun Tetangga} [RT] pockets; Depok \textit{KOTAKU} polygons cover the entire city boundary rather than localized pockets and are excluded). Empirical historical flood records are also available from global satellite inundation mapping \citep{Tellman2021} and municipal flood logs from the DKI Jakarta Regional Disaster Management Agency (BPBD DKI; \citealt{SatuDataJakarta}).
+\subsection{Study Area}
+The study area covers the Greater Jakarta Metropolitan Region (\textit{Jabodetabek}) and Karawang Regency in West Java, Indonesia ($\approx 12{,}800\text{ km}^2$; $106.35^\circ\text{E}$--$107.65^\circ\text{E}$, $6.75^\circ\text{S}$--$5.95^\circ\text{S}$), projected onto a local metric coordinate system (UTM Zone~48S) for accurate distance and area calculations (Figure~\ref{fig:study_area_map}). The region spans a subsiding coastal delta along Jakarta Bay, dense inner-city wards, suburban new towns across Tangerang, Depok, and Bekasi, peri-urban industrial corridors extending into Karawang, and cooler upland slopes toward Bogor \citep{Firman2004, Takagi2016, Wardhani2016}. This metropolitan continuum captures both sharp street-level contrasts between formal estates and informal \textit{kampungs} and wider industrial sprawl within one contiguous study boundary.
+
+Beyond its physical diversity, the region provides independent ground-truth records rarely available together in Global South megacities. Official municipal inventories map designated informal settlements across mainland DKI Jakarta (\textit{Pergub~90}: 438 neighborhood units across four severity tiers) and Karawang Regency (\textit{KOTAKU}: 100 localized sub-neighborhood pockets; Depok's \textit{KOTAKU} layer covers the entire city rather than localized pockets and is excluded). Observed historical flood records are also available from global satellite inundation mapping \citep{Tellman2021} and DKI Jakarta's municipal flood logs \citep{SatuDataJakarta}.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/study_area_map.png}
-\caption{Regional setting across Greater Jakarta (\textit{Jabodetabek}) and Karawang Regency ($\approx 12{,}800\text{ km}^2$), showing provincial and municipal boundaries across DKI Jakarta, Banten, and West Java alongside coastal lowlands, urban cores, and upland terrain.}
+\includegraphics[width=0.90\textwidth]{figures/study_area_map.png}
+\caption{Regional setting across Greater Jakarta (\textit{Jabodetabek}) and Karawang Regency ($\approx 12{,}800\text{ km}^2$), showing municipal boundaries across DKI Jakarta, Banten, and West Java alongside coastal lowlands, urban cores, and upland terrain.}
 \label{fig:study_area_map}
 \end{figure}
 
 \subsection{Data Sources and Spatial Preparation}
-Open geospatial datasets were assembled to represent the three risk pillars alongside held-out validation and equity benchmarks (Table~\ref{tab:ucvi_datasets}). All layers remain in authentic physical units during spatial aggregation; normalization occurs only during index construction.
+Open satellite and mapping datasets were assembled to measure the three UCVI pillars alongside independent flood and equity benchmarks (Table~\ref{tab:ucvi_datasets}). All layers remain in their original physical units during spatial aggregation; standardization occurs only when constructing the composite index.
 
 \begin{table}[htbp]
 \centering
-\caption{Open Geospatial Datasets, Spatial Scales, and Held-Out Benchmarks Used to Construct, Audit, and Validate the UCVI.}
+\caption{Open Datasets, Spatial Scales, and Held-Out Benchmarks Used to Construct, Audit, and Validate UCVI.}
 \label{tab:ucvi_datasets}
 \scriptsize
 \renewcommand{\arraystretch}{1.06}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Pillar / Role} & \textbf{Indicator} & \textbf{Dataset \& Source} & \textbf{Scale} & \textbf{Purpose} \\
 \midrule
-Spatial Unit & Equal-area hexagonal grid & Uber H3 Res-8 / Res-7 \citep{Sahr2003, UberH3} & $\approx 0.74$ / $5.16\text{ km}^2$ & Primary analysis unit (Res-8) and scale audit (Res-7) \\
-Hazard ($H$) & Daytime surface heat \& local heat anomaly & Landsat 8/9 thermal composites \citep{Malakar2018} & 100~m thermal (30~m grid) & Multi-year dry-season surface heat stress \\
-Hazard ($H$) & Long-term surface water occurrence & JRC Global Surface Water, 1984--2021 \citep{Pekel2016} & 30~m & Historical standing-water susceptibility \\
-Hazard ($H$) & Height above nearest drainage & MERIT Hydro \citep{Nobre2011, Yamazaki2019} & 90~m & Low-lying fluvial floodplain basins \\
-Hazard ($H$) & Low-elevation coastal share ($<5\text{ m}$) \& coast distance & Copernicus DEM GLO-30 \citep{ESA_GLO30} & 30~m & Tidal and coastal lowland flood exposure \\
-Hazard ($H$) & Built-up impervious surface share & ESA WorldCover 2021 \citep{Zanaga2022} & 10~m & Surface sealing driving pluvial runoff \\
-Hazard ($H$) & Chronic fine particulate matter ($\text{PM}_{2.5}$) & ACAG V6.GL.02.04, 2023 \citep{Shen2024, vanDonkelaar2021} & $\approx 1.1\text{ km}$ & Chronic urban air-pollution burden \\
-Exposure ($E$) & Masked residential building density & Google Open Buildings + OSM \citep{Herfort2023, Sirko2021} & Sub-meter footprints & Residential built assets inside hazard zones \\
-Exposure ($E$) & Urban settlement intensity & GHSL Settlement Model \citep{Pesaresi2024, Schiavina2023} & 1~km (2025) & Physical urban mask and settlement degree \\
-Vulnerability ($V$) & Small-footprint roof share ($<50\text{ m}^2$) \& roof spacing & OSM-masked Open Buildings \citep{Jochem2021, Najmi2022} & Sub-meter footprints & Structural packing and heat-trapping sensitivity \\
-Vulnerability ($V$) & Vegetative canopy greenness & Sentinel-2 L2A dry-season composites \citep{Drusch2012} & 10~m & Shading, cooling, and infiltration capacity \\
-Held-Out Validation & Observed historical flood occurrence & Global Flood Database \& BPBD DKI \citep{SatuDataJakarta, Tellman2021} & 250~m / RW & Empirical flood validation and spillover target \\
-Held-Out Equity Audit & Designated informal settlements & DKI \textit{Pergub~90} \& Karawang \textit{KOTAKU} & RW / RT polygons & Disproportionate-burden audit (never an input) \\
+Spatial Unit & Uniform hexagonal tiles & Uber H3 Res-8 / Res-7 \citep{Sahr2003, UberH3} & $\approx 0.74$ / $5.16\text{ km}^2$ & Neighborhood unit (Res-8) and coarser-grid check (Res-7) \\
+Environmental Hazard ($H$) & Daytime surface heat \& local anomaly & Landsat 8/9 thermal composites \citep{Malakar2018} & 100~m thermal (30~m grid) & Multi-year dry-season surface heat stress \\
+Environmental Hazard ($H$) & Long-term surface water occurrence & JRC Global Surface Water, 1984--2021 \citep{Pekel2016} & 30~m & Historical standing-water susceptibility \\
+Environmental Hazard ($H$) & Height above nearest river channel & MERIT Hydro \citep{Nobre2011, Yamazaki2019} & 90~m & Low-lying river floodplain basins \\
+Environmental Hazard ($H$) & Low-lying coast ($<5\text{ m}$) \& coast distance & Copernicus DEM GLO-30 \citep{ESA_GLO30} & 30~m & Tidal and coastal lowland flood exposure \\
+Environmental Hazard ($H$) & Paved impervious surface share & ESA WorldCover 2021 \citep{Zanaga2022} & 10~m & Surface sealing driving rainwater runoff \\
+Environmental Hazard ($H$) & Chronic fine particulate matter ($\text{PM}_{2.5}$) & ACAG V6.GL.02.04, 2023 \citep{Shen2024, vanDonkelaar2021} & $\approx 1.1\text{ km}$ & Chronic urban air-pollution burden \\
+Residential Exposure ($E$) & Residential building density (homes only) & Google Open Buildings + OSM \citep{Herfort2023, Sirko2021} & Sub-meter footprints & Homes located inside hazard zones \\
+Residential Exposure ($E$) & Urban settlement intensity & GHSL Settlement Model \citep{Pesaresi2024, Schiavina2023} & 1~km (2025) & Physical built-up mask and settlement degree \\
+Built Sensitivity ($V$) & Small-roof share ($<50\text{ m}^2$) \& roof spacing & Filtered Open Buildings \citep{Jochem2021, Najmi2022} & Sub-meter footprints & Tightly packed, heat-trapping housing fabric \\
+Built Sensitivity ($V$) & Tree canopy greenness & Sentinel-2 dry-season composites \citep{Drusch2012} & 10~m & Shading, cooling, and rainwater absorption \\
+Held-Out Validation & Observed historical floods & Global Flood Database \& BPBD DKI \citep{SatuDataJakarta, Tellman2021} & 250~m / ward & Empirical flood validation and spillover target \\
+Held-Out Equity Audit & Designated informal settlements & DKI \textit{Pergub~90} \& Karawang \textit{KOTAKU} & Neighborhood polygons & Independent disproportionate-burden audit \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textit{Spatial unit and urban mask.} All layers are aggregated via area-weighted zonal statistics onto equal-area Resolution-8 hexagons (17,154 cells across the bounding box). To prevent rural--urban baseline flips and population-grid circularity, analysis is restricted strictly to a physical urban built-up mask: cells classified as urban or peri-urban settlements in the Global Human Settlement Layer that contain at least one residential building footprint after removing factories, warehouses, ports, offices, and shopping malls mapped in OpenStreetMap \citep{Chamberlain2024}. Of 9,718 urban built-up cells, 9,248 retain complete finite observations across all 12 active indicators (470 cells drop primarily from persistent tropical cloud cover in thermal composites).
+\textit{From street blocks to uniform hexagons.} All layers are summarized onto equal-area hexagons roughly 920~m wide ($\approx 0.74\text{ km}^2$; 17,154 tiles across the study bounding box), as illustrated in Figure~\ref{fig:concept_hex}. To prevent rural farmland from skewing urban baselines and avoid circular population grids, analysis is restricted to a physical built-up mask: tiles classified as urban or peri-urban settlements that contain at least one residential home after removing factories, warehouses, ports, offices, and shopping malls mapped in OpenStreetMap \citep{Chamberlain2024}. Of 9,718 built-up tiles, 9,248 retain complete measurements across all 12 active indicators (470 tiles drop mainly due to persistent tropical cloud cover in thermal satellite scenes).
 
-\textit{Hazard preparation.} Dry-season thermal composites are widened progressively across 2021--2025 to maintain fine thermal detail without falling back to coarse imagery \citep{Voogt2003}, and each cell's local heat anomaly is computed relative to the median surface temperature of nearby urban peers within a five-ring neighborhood ($\approx 2.6\text{ km}$ radius; \citealt{Chakraborty2019a, Stewart2012}). Flood susceptibility combines long-term surface water occurrence, mean drainage height, low-elevation coastal share below 5~m (paired with metric coastline distance), and impervious surface fraction; steep upland slopes are excluded so hillslope landslide terrain in Bogor does not mix with lowland floodplains. Coarse tropospheric nitrogen dioxide ($\text{NO}_2$) is excluded due to severe scale mismatch at Resolution~8.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_concept_1_street_to_hex.pdf}
+\caption{How open satellite layers summarize a street block onto one $\approx 0.74\text{ km}^2$ hexagon: commercial roofs are masked out so only homes are counted, surface heat is paired with tree canopy, and terrain height is measured relative to the nearest river channel.}
+\label{fig:concept_hex}
+\end{figure}
 
-\textit{Held-out benchmarks.} Satellite and municipal observed flood inventories and official informal-settlement boundaries are held strictly outside all index inputs so physical validation and equity auditing remain independent.
+\textit{Hazard preparation and independent benchmarks.} Dry-season thermal composites are combined across 2021--2025 to preserve sharp detail without falling back to coarse sensors \citep{Voogt2003}, and each tile's local heat anomaly compares its temperature against nearby urban peers within roughly 2.6~km \citep{Chakraborty2019a, Stewart2012}. Flood susceptibility combines historical standing-water occurrence, average height above the nearest river channel, low-lying coastal share below 5~m, and paved surface fraction; steep upland slopes in Bogor are excluded so hillslope landslide terrain does not mix with lowland floodplains. Coarse nitrogen dioxide is excluded due to its severe scale mismatch on neighborhood tiles. Observed flood records and official \textit{Pergub~90} and \textit{KOTAKU} settlement boundaries remain strictly outside all UCVI inputs so validation and equity audits stay independent.
 
 \subsection{Composite Vulnerability Index and Scale Sensitivity}
-As summarized in Figure~\ref{fig:ucvi_framework} (Section~2.5), the workflow moves from individual indicator exploration to unified compositing, held-out equity and flood checks, and spillover attribution. Before compositing, each active indicator $x_{ij}$ on the 9,248 modelled cells is oriented so higher values indicate greater vulnerability (inverting drainage height, roof spacing, and canopy greenness), converted to its empirical percentile rank $r_{ij} \in (0, 1)$, and linearly rescaled onto a standardized reference scale with mean 100 and standard deviation 10 \citep{Mazziotta2016, Tate2012}:
+Before combining indicators across the 9,248 modelled tiles, each active variable $x_{ij}$ is oriented so higher values always mean greater risk (inverting river height, roof spacing, and tree canopy), converted to its empirical percentile rank $r_{ij} \in (0, 1)$, and placed onto a common reference scale with mean 100 and standard deviation 10 \citep{Mazziotta2016, Tate2012}:
 \begin{equation}
 \label{eq:mpi_scale}
     z_{ij} = 100 + 10 \cdot \frac{r_{ij} - \bar{r}_j}{s_{r_j}}.
 \end{equation}
 
-Equal normative weights are applied at every level: across the three Hazard sub-domains (thermal stress, flood and runoff, and chronic $\text{PM}_{2.5}$), across the two Exposure indicators (residential building density and settlement intensity), equally ($1/3$ each) across the three Physical Vulnerability indicators (small-footprint roof share, roof spacing, and canopy greenness), and equally ($1/3$ each) across the three pillars. Every sub-domain, pillar, and final UCVI score is combined using one unified non-compensatory rule, the penalty-added Mazziotta--Pareto Index ($\text{MPI}^+$; \citealt{Mazziotta2016}):
+Equal weights are applied at every level: across the three hazard sub-domains (heat, flood/runoff, and $\text{PM}_{2.5}$), across the two exposure indicators, equally ($1/3$ each) across the three built-sensitivity indicators (small roofs, tight spacing, and missing canopy), and equally ($1/3$ each) across the three pillars. Every sub-domain, pillar, and final UCVI score uses the same imbalance-penalizing rule ($\text{MPI}^+$; \citealt{Mazziotta2016}):
 \begin{equation}
 \label{eq:mpi_plus}
     \text{MPI}^+_i = M_i + S_i \cdot cv_i, \qquad cv_i = \frac{S_i}{M_i},
 \end{equation}
-where $M_i$ and $S_i$ are the mean and standard deviation of cell $i$'s standardized components. Adding the imbalance penalty $S_i \cdot cv_i$ ensures that a severe single hazard pushes the composite score upward rather than being masked by moderate values elsewhere. From a planning standpoint, UCVI is a relative spatial indicator rather than a direct household measurement, capturing relative neighborhood vulnerability across the metropolitan grid. Rank stability (Spearman $\rho$ and top-decile Jaccard overlap) is checked against winsorized min-max scaling, arithmetic mean, geometric mean, risk-averse ordered weighted averaging \citep{Malczewski2006}, and 1,000 Monte Carlo weight perturbations ($\pm 20\%$; \citealt{Becker2017, OECD2008}). To audit spatial scale sensitivity, every indicator is also rolled up to its coarser Resolution-7 parent hexagons ($\approx 5.16\text{ km}^2$) to measure how much micro-scale variance (intraclass correlation) and top-quintile hotspot overlap would be lost upon coarsening \citep{Fotheringham1991, Gotway2002}.
+where $M_i$ and $S_i$ are the mean and standard deviation of tile $i$'s standardized components. As illustrated in Figure~\ref{fig:concept_mpi}, adding the imbalance penalty $S_i \cdot cv_i$ ensures that a severe single hazard pushes a neighborhood's score upward instead of being cancelled out by milder scores elsewhere. For planning, UCVI should be read as a relative spatial indicator comparing neighborhoods across the metropolitan grid rather than a direct household survey.
 
-\subsection{Equity Audit, Flood Validation, and Spillover Attribution}
-\textit{Equity audit and flood validation (RQ1).} Citywide spatial inequality across modelled hexagons is measured via hexagonal Gini coefficients, Lorenz curves, the Spatial Palma Ratio, and local spatial clustering (Local Moran's $I$; \citealt{Anselin1995, Mahajan2024, Rey2013}). Held-out \textit{Pergub~90} and \textit{KOTAKU} boundaries are then compared against UCVI, individual pillars, and single hazards using two-sided Mann--Whitney $U$ tests, Cliff's $\delta$ effect sizes, top-decile concentration ratios, and High--High cluster odds ratios. Independently, the flood-and-runoff sub-index is validated against observed historical floods from the Global Flood Database (full region) and BPBD DKI (inside Jakarta) using Precision--Recall AUC, ROC-AUC, Brier Score, and Spearman $\rho$.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig_concept_2_mpi_plus.pdf}
+\caption{Why simple averages can hide severe risk: two neighborhoods share an identical mean (105.0), but the $\text{MPI}^+$ imbalance penalty pushes the flood-spiking neighborhood upward (+1.11) rather than letting lower heat and air scores mask the threat.}
+\label{fig:concept_mpi}
+\end{figure}
 
-\textit{Spatial spillover modeling (RQ2).} Because surface heat and flooding obey different physical laws---while $\text{PM}_{2.5}$ reflects wider regional transport---separate non-linear gradient-boosted decision tree models \citep{Chen2016, Ke2017} are fitted to daytime surface temperature (regression, checked on local heat anomaly) and observed flood occurrence (classification). On each target, a local-only model is benchmarked against a spatially lagged model that adds first- and second-ring neighborhood summaries (surrounding imperviousness, canopy cover, small-roof share, surface water, and drainage height) plus directional upstream imperviousness computed strictly across higher-elevation neighbors. Raw geographic coordinates are excluded so models learn transferable physical spillovers rather than memorizing location. All models are evaluated under municipality-grouped spatial block cross-validation across six administrative clusters (DKI Jakarta, Tangerang, Bekasi, Depok, Bogor, and Karawang), excluding a one-ring buffer along each fold border during training to prevent spatial leakage \citep{Ploton2020, Roberts2017}, with spillover lift tested via residual spatial autocorrelation reduction and paired block-bootstrap significance tests (1,000 resamples).
+To verify that spatial rankings are not artifacts of one formula, UCVI is checked against outlier-capped min--max scaling, arithmetic and geometric means, risk-averse ordered averages \citep{Malczewski2006}, and 1,000 random weight perturbations ($\pm 20\%$; \citealt{Becker2017, OECD2008}). Every indicator is also rolled up to seven-times-larger parent hexagons ($\approx 5.16\text{ km}^2$) to quantify how much neighborhood variance and hotspot overlap would vanish on a coarser grid \citep{Fotheringham1991, Gotway2002}.
 
-\textit{Explainable risk attribution (RQ3).} Exact tree-based Shapley attribution \citep{Lundberg2020} decomposes every worst-tier hotspot's predicted heat and flood risk into exact local versus neighboring spillover percentage shares, alongside top pairwise interaction effects capturing how local physical deficits and surrounding conditions reinforce one another.
+\subsection{Equity Audit, Flood Validation, and Spillover Modeling}
+\textit{Equity audit and flood validation (RQ1).} Metropolitan inequality across tiles is summarized using hexagonal Gini ratios, Palma ratios, and local hotspot clustering (Local Moran's $I$; \citealt{Anselin1995, Mahajan2024, Rey2013}). Held-out \textit{Pergub~90} and \textit{KOTAKU} neighborhoods are compared against formal urban tiles on UCVI, individual pillars, and single hazards using rank-based significance tests (Mann--Whitney $U$), non-parametric effect sizes (Cliff's $\delta$), top-decile concentration ratios, and hotspot-cluster odds ratios. Independently, the flood-and-runoff sub-index is tested against observed historical floods from the Global Flood Database and Jakarta's municipal flood logs using precision--recall and rank-correlation metrics.
+
+\textit{Neighborhood spillover modeling (RQ2).} Because heat and floodwater move differently across urban space---while $\text{PM}_{2.5}$ reflects broad regional air transport---separate gradient-boosted tree models \citep{Chen2016, Ke2017} are fitted to daytime surface heat (regression) and observed flood occurrence (classification). For each hazard, a baseline model seeing only a tile's own attributes is benchmarked against a neighbor-aware model that adds surrounding conditions from one- and two-ring neighbors plus downhill-only upstream paving computed strictly from higher-elevation neighbors (Figure~\ref{fig:concept_spillover}). Geographic coordinates are omitted so models learn transferable physical relationships rather than memorizing map location. To guarantee honest generalization, models are trained on five municipalities and tested on the sixth held-out city (DKI Jakarta, Tangerang, Bekasi, Depok, Bogor, and Karawang), removing a one-tile buffer along each border during training \citep{Ploton2020, Roberts2017}, with spillover gains verified via paired block-bootstrap tests (1,000 resamples).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/fig_concept_4_spatial_spillover.pdf}
+\caption{Physical logic behind neighborhood spillover features: paved surroundings radiate heat inward from all directions (A), whereas stormwater drains downhill strictly from higher-elevation paved neighbors and never flows uphill (B).}
+\label{fig:concept_spillover}
+\end{figure}
+
+\textit{Explainable risk drivers (RQ3).} Exact Shapley attribution for decision trees \citep{Lundberg2020} decomposes every worst-tier hotspot's predicted heat and flood risk into exact percentage shares from local neighborhood deficits versus surrounding spillover effects, alongside the strongest reinforcing feature pairs.

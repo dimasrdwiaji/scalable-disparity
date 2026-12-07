@@ -1,28 +1,36 @@
 # Author Writing Style Guide (Dimas Rizqi Dwiaji)
 
-> **Source Calibration:** Distilled from *Job Accessibility in Greater Jakarta Multimodal Public Transport Network* (MSc Thesis, ITC University of Twente, 2026) and *Modelling Parking Pressure across the Netherlands* (Internship Paper Draft, Amsterdam UMC).
-> **Purpose:** Keep all future reports, technical notes, and manuscript drafts in the author's natural, grounded academic voice while actively eliminating wordiness (*berbelit-belit*).
+> **Source Calibration:** Distilled from *Job Accessibility in Greater Jakarta Multimodal Public Transport Network* (MSc Thesis, ITC University of Twente, 2026) and *Modelling Parking Pressure across the Netherlands* (Internship Paper Draft, Amsterdam UMC), refined for interdisciplinary readability outside GIS and machine learning.
+> **Purpose:** Keep all reports, technical notes, and manuscript drafts in the author's grounded academic voice—clear to non-specialists, free of wordiness (*berbelit-belit*), and consistent in terminology.
 
 ---
 
 ## 1. Core Voice & Strengths to Preserve
 
 1. **Problem-First, Policy-Oriented Framing:**
-   - Lead with the real urban or societal problem, not the algorithm. Frame technical metrics as spatial indicators for decision-makers (e.g., *"Parking is therefore not merely a transport-planning concept, but a spatial indicator of how limited urban land is distributed..."*).
-   - Keep tone sober, analytical, and completely free of hype or buzzwords.
-2. **Transparent Trade-Off Reasoning:**
-   - Explicitly explain *why* each data, scale, or modeling choice was made, what the alternative was, and what limitation remains (e.g., why H3 Res-7 vs. Res-8, why an open dataset is used despite completeness gaps).
-   - Treat proxies honestly as *relative spatial indicators*, never overclaiming direct physical measurement.
-3. **Plain, Concrete Academic English:**
-   - Prefer clear, direct verbs and plain nouns over bloated academic jargon (avoid *utilize, elucidate, plethora, multifaceted, paradigm, leverage* when simpler words work).
-   - Anchor abstract methods with short, concrete examples before diving into formulas.
-4. **"Pattern → Mechanism → Implication" Results Flow:**
-   - Report the headline spatial pattern and key numbers first (medians, 25th/75th percentiles, regional contrasts), explain the *physical or spatial mechanism* behind it (especially counterintuitive findings), and close with the planning takeaway.
-5. **Takeaway-Driven Tables & Captions:**
-   - Use structured dataset overview tables (`Dataset | Type | Resolution/Scale | Source | Relevance`).
-   - Write self-contained figure and table captions that state both *what is shown* and the *main takeaway*.
-6. **Third-Person, Study-Anchored Perspective:**
-   - Use *"This study..."*, *"The results show..."*, and *"Figure X indicates..."* rather than *"I/we"* in formal manuscripts; use active voice for findings and concise passive voice only where natural in methods.
+   - Lead with the real urban or societal problem, not the algorithm. Frame technical metrics as spatial indicators for decision-makers.
+   - Keep tone sober, analytical, and free of hype or buzzwords.
+2. **Interdisciplinary Accessibility (Readable Outside GIS/ML):**
+   - **Intuition before jargon:** State the everyday physical or human idea first, then put the technical term in parentheses (e.g., *"height above the nearest river channel (HAND)"*, *"training on five municipalities and testing on the sixth held-out city (municipality-grouped spatial block cross-validation)"*).
+   - **Acronym diet:** Keep only the small core set of recurring acronyms (`UCVI`, `PM2.5`, `MPI+`, `DKI Jakarta`, `Pergub 90`, `KOTAKU`). Write one-off or technical terms in plain English rather than stacking 20+ GIS/ML acronyms (`DGGS`, `MAUP`, `VIIRS`, `GHS-SMOD`, `2SFCA`, `LISA`, `OWA`, etc.) in prose.
+   - **Clear narrative bridges:** Open major sections with one crisp sentence linking the section back to the paper's four-step flow (*problem → measurement → ground-truth findings → planning action*).
+3. **Locked Umbrella Terminology (Zero Synonym Cycling):**
+   - Use **Urban Climate Vulnerability** as the single overarching concept and **UCVI** (*Urban Climate Vulnerability Index*) as its composite score, defined once in Section 1 and kept unchanged throughout.
+   - Name the three pillars distinctly so the *part* is never confused with the *whole*: **Environmental Hazard ($H$)**, **Residential Exposure ($E$)**, and **Built Sensitivity ($V$, operationalizing IPCC AR6 Vulnerability)**.
+   - Do **not** cycle through near-synonyms (*living vulnerability, urban living vulnerability, compound living vulnerability, structural vulnerability, physical vulnerability, rural vulnerability*).
+4. **Transparent Trade-Off Reasoning:**
+   - Explicitly explain *why* each data, scale, or modeling choice was made, what the alternative was, and what limitation remains.
+   - Treat open-data proxies honestly as *relative spatial indicators*, never overclaiming direct household measurement.
+5. **Plain, Concrete Academic English:**
+   - Prefer direct verbs and plain nouns over bloated jargon (avoid *utilize, elucidate, plethora, multifaceted, paradigm, leverage, delve, showcase, underscore*).
+   - Avoid raw code variable names (`hand_mean_m`, `res_nn_p25`) and library/tool names in manuscript prose.
+6. **"Pattern → Mechanism → Implication" Results Flow:**
+   - Tell a flowing geographic story rather than bombarding prose with numbers: state the headline spatial pattern, explain the physical or spatial mechanism behind it (including anomalies), and close with the planning takeaway. Offload dense tables of statistics to compact tables and maps.
+7. **Visual Style Standard:**
+   - **Conceptual / explanatory diagrams:** Simple, minimalist **black-and-white** shapes, text, and arrows saved as lightweight vector PDFs / compact 150 DPI PNGs—no busy cartoon illustrations or oversized 300 DPI rasters.
+   - **Real spatial data maps:** Keep clean colorblind-safe color ramps (not grayscale) at compact file size (~150 DPI).
+8. **Third-Person, Study-Anchored Perspective:**
+   - Use *"This study..."*, *"The results show..."*, and *"Figure X indicates..."* in formal manuscripts; use active voice for findings and concise passive voice where natural in methods.
 
 ---
 
@@ -31,11 +39,10 @@
 1. **One Claim, One Sentence — No Echo Restatements:**
    - Never restate the same conclusion twice in slightly different words within the same paragraph. State the point once with its evidence, then move forward.
 2. **Define Once, Reference Briefly:**
-   - Avoid re-explaining the study area context (e.g., Jabodetabek sprawl or Jakarta CBD dominance) in full across Introduction, Literature Review, Methodology, and Discussion. Introduce it cleanly once, then refer back in half a clause.
+   - Introduce the study area context (Jabodetabek + Karawang) cleanly once, then refer back in half a clause.
 3. **Cut Throat-Clearing & Filler Signposts:**
    - Trim phrases like *"The following subsection deals with..."*, *"It should be noted that..."*, *"This is due to the fact that..."*, *"As mentioned previously..."*, *"In order to..."*. Start directly with the substantive claim.
 4. **Tighten Long Sentences & Fix Comma Splices:**
-   - Split 35+ word sentences that chain multiple *"which"*, *"where"*, and *"therefore"* clauses into two crisp sentences.
-   - Ensure clean academic grammar (articles like *"the Netherlands"*, subject-verb agreement, no comma splices).
+   - Split 35+ word sentences chaining multiple *"which"*, *"where"*, and *"therefore"* clauses into two crisp sentences.
 5. **Paragraph Discipline:**
    - Target 3–5 focused sentences per paragraph, each owning one distinct idea.
