@@ -43,6 +43,7 @@ GHS_BUILT_V = "JRC/GHSL/P2023A/GHS_BUILT_V"
 COPERNICUS_DEM_GLO30 = "COPERNICUS/DEM/GLO30_2024_1"
 MERIT_HYDRO = "MERIT/Hydro/v1_0_1"
 ESA_WORLDCOVER = "ESA/WorldCover/v200"
+GLOBAL_FLOOD_DB = "GLOBAL_FLOOD_DB/MODIS_EVENTS/V1"
 MODIS_LST = "MODIS/061/MOD11A2"
 OPEN_BUILDINGS_TEMPORAL = "GOOGLE/Research/open-buildings-temporal/v1"
 
@@ -688,3 +689,33 @@ def jrc_surface_water_image(bbox: Sequence[float]) -> Any:
     seas = gsw.select("seasonality").unmask(0).toFloat().rename("jrc_water_seasonality")
     rec = gsw.select("recurrence").unmask(0).toFloat().divide(100.0).rename("jrc_water_recurrence")
     return occ.addBands(seas).addBands(rec)
+
+
+def global_flood_db_image(bbox: Sequence[float]) -> Any:
+    """
+    Global Flood Database v1 (250 m MODIS satellite-observed flood events, 2000-2018;
+    Tellman et al., 2021) aggregated pixel-wise across all intersecting DFO events:
+    - `gfd_flooded_ever`: binary 0/1 mask (1 if inundated during >= 1 DFO event)
+    - `gfd_event_count`: number of distinct historical DFO events inundating the pixel
+    - `gfd_duration_sum`: cumulative flooded days across intersecting DFO events
+    """
+    import ee
+
+    region = _region(bbox)
+    col = ee.ImageCollection(GLOBAL_FLOOD_DB).filterBounds(region)
+    event_count = (
+        col.map(lambda img: img.select("flooded").gt(0).unmask(0))
+        .sum()
+        .toFloat()
+        .clip(region)
+        .rename("gfd_event_count")
+    )
+    flooded_ever = event_count.gt(0).toFloat().rename("gfd_flooded_ever")
+    duration_sum = (
+        col.map(lambda img: img.select("duration").unmask(0))
+        .sum()
+        .toFloat()
+        .clip(region)
+        .rename("gfd_duration_sum")
+    )
+    return flooded_ever.addBands(event_count).addBands(duration_sum)

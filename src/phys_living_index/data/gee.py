@@ -202,6 +202,7 @@ def _build_reducer(reducer: str, extra_stats: Sequence[str]) -> Any:
         "median": ee.Reducer.median,
         "mode": ee.Reducer.mode,
         "count": ee.Reducer.count,
+        "max": ee.Reducer.max,
         "p10": lambda: ee.Reducer.percentile([10]),
     }
     if reducer not in SUPPORTED_REDUCERS:
