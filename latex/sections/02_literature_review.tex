@@ -51,50 +51,25 @@ Figure~\ref{fig:ucvi_framework} summarizes how vetted satellite indicators flow 
 
 \begin{figure}[htbp]
 \centering
-\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-    node distance=0.55cm and 0.9cm,
-    box/.style={draw, rounded corners=2pt, align=left, font=\footnotesize, inner sep=5pt, text width=4.4cm, fill=white, draw=black!80},
-    proc/.style={box, fill=gray!8, text width=4.6cm},
-    outbox/.style={box, fill=gray!16, text width=4.6cm},
-    arrow/.style={-{Stealth[length=2.2mm]}, thick, draw=black!80}
+    node distance=0.45cm and 1.05cm,
+    box/.style={draw=black!80, thin, rounded corners=1.5pt, align=center, font=\footnotesize, inner sep=5pt, minimum width=3.2cm, minimum height=0.95cm, fill=white},
+    proc/.style={box, fill=gray!8},
+    outbox/.style={box, fill=gray!16},
+    arrow/.style={-{Stealth[length=2mm]}, thin, draw=black!80}
 ]
-    % Column 1: Vetted Open Satellite Inputs
-    \node[box] (H) {\textbf{Environmental Hazard ($H$)}\\[2pt]
-        $\bullet$ Daytime surface heat \& local anomaly\\
-        $\bullet$ River height, coast ($<5\text{ m}$), water,\\
-        \hspace{0.5em}and paved surface share\\
-        $\bullet$ Chronic fine particulate matter ($\text{PM}_{2.5}$)};
+    % Column 1: Three UCVI Pillars
+    \node[box] (H) {\textbf{Hazard ($H$)}\\{\scriptsize heat, flood, $\text{PM}_{2.5}$}};
+    \node[box, below=of H] (E) {\textbf{Exposure ($E$)}\\{\scriptsize homes, urban extent}};
+    \node[box, below=of E] (V) {\textbf{Sensitivity ($V$)}\\{\scriptsize small roofs, trees}};
 
-    \node[box, below=of H] (E) {\textbf{Residential Exposure ($E$)}\\[2pt]
-        $\bullet$ Residential building density (homes only)\\
-        $\bullet$ Urban settlement intensity};
+    % Column 2: Methods
+    \node[proc, right=of H, yshift=-0.25cm] (MPI) {\textbf{$\text{MPI}^+$ Composite}\\{\scriptsize RQ1: patterns \& checks}};
+    \node[proc, right=of V, yshift=0.25cm] (GBDT) {\textbf{Spillover Trees}\\{\scriptsize RQ2: heat \& flood lags}};
 
-    \node[box, below=of E] (V) {\textbf{Built Sensitivity ($V$)}\\[2pt]
-        $\bullet$ Small roofs ($<50\text{ m}^2$) \& tight spacing\\
-        $\bullet$ Missing tree canopy (shaded greenness)};
-
-    % Column 2: Composite & Spillover Models
-    \node[proc, right=of H, yshift=-0.4cm] (MPI) {\textbf{Patterns \& Unified $\text{MPI}^+$ (RQ1)}\\[2pt]
-        $\bullet$ Individual maps \& hazard overlap\\
-        $\bullet$ Percentile ranks \& equal weights\\
-        $\bullet$ Coarser-grid \& weight sensitivity checks};
-
-    \node[proc, right=of V, yshift=0.35cm] (GBDT) {\textbf{Spillover Models (RQ2)}\\[2pt]
-        $\bullet$ Local-only vs.\ neighbor-lagged trees\\
-        $\bullet$ Held-out municipality cross-validation\\
-        $\bullet$ Run~A: Surface Heat $\mid$ Run~B: Floods};
-
-    % Column 3: Outputs / Audits
-    \node[outbox, right=of MPI] (JUST) {\textbf{Ground-Truth \& Equity Audit (RQ1)}\\[2pt]
-        $\bullet$ Held-out DKI \textit{Pergub~90} \& Karawang \textit{KOTAKU}\\
-        $\bullet$ Observed historical flood validation\\
-        $\bullet$ Hotspot clustering \& anomaly forensics};
-
-    \node[outbox, right=of GBDT] (SHAP) {\textbf{Explainable Risk Drivers (RQ3)}\\[2pt]
-        $\bullet$ Exact Shapley main \& interaction effects\\
-        $\bullet$ \%~Local vs.\ \%~Neighbor spillover share\\
-        $\bullet$ Actionable worst-tier hotspot profiles};
+    % Column 3: Audits & Attribution
+    \node[outbox, right=of MPI] (JUST) {\textbf{Equity \& Flood Audit}\\{\scriptsize \textit{Pergub~90}, \textit{KOTAKU}, floods}};
+    \node[outbox, right=of GBDT] (SHAP) {\textbf{Shapley Drivers}\\{\scriptsize RQ3: local vs.\ neighbor}};
 
     % Arrows
     \draw[arrow] (H.east) -- (MPI.west);
@@ -105,8 +80,7 @@ Figure~\ref{fig:ucvi_framework} summarizes how vetted satellite indicators flow 
     \draw[arrow] (H.east) -- ++(0.35,0) |- (GBDT.west);
     \draw[arrow] (V.east) -- (GBDT.west);
     \draw[arrow] (GBDT.east) -- (SHAP.west);
-\end{tikzpicture}%
-}
-\caption{Operational framework for Urban Climate Vulnerability (UCVI), linking vetted open satellite indicators across three pillars on uniform neighborhood hexagons ($\approx 0.74\text{ km}^2$) to composite $\text{MPI}^+$ scoring and held-out equity/flood audits (RQ1), followed by neighbor spillover modeling and explainable hotspot attribution (RQ2--RQ3).}
+\end{tikzpicture}
+\caption{Operational workflow for Urban Climate Vulnerability (UCVI) across $\approx 0.74\text{ km}^2$ hexagons: vetted satellite indicators for Hazard ($H$), Exposure ($E$), and Sensitivity ($V$) feed into composite $\text{MPI}^+$ scoring and held-out audits (RQ1), and into neighbor-lagged spillover models and Shapley attribution (RQ2--RQ3).}
 \label{fig:ucvi_framework}
 \end{figure}

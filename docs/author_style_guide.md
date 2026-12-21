@@ -27,7 +27,7 @@
 6. **"Pattern → Mechanism → Implication" Results Flow:**
    - Tell a flowing geographic story rather than bombarding prose with numbers: state the headline spatial pattern, explain the physical or spatial mechanism behind it (including anomalies), and close with the planning takeaway. Offload dense tables of statistics to compact tables and maps.
 7. **Visual Style Standard:**
-   - **Conceptual / explanatory diagrams:** Simple, minimalist **black-and-white** shapes, text, and arrows saved as lightweight vector PDFs / compact 150 DPI PNGs—no busy cartoon illustrations or oversized 300 DPI rasters.
+   - **Conceptual / explanatory diagrams:** Draw directly in **inline LaTeX TikZ** (matching body serif typography) using minimal black-and-white shapes, 1–2 word labels, thin arrows, and `(a)`/`(b)`/`(c)` sublabels—no internal banner titles, no prose callout boxes, and no heavy raster files. Put all explanation in the figure caption.
    - **Real spatial data maps:** Keep clean colorblind-safe color ramps (not grayscale) at compact file size (~150 DPI).
 8. **Third-Person, Study-Anchored Perspective:**
    - Use *"This study..."*, *"The results show..."*, and *"Figure X indicates..."* in formal manuscripts; use active voice for findings and concise passive voice where natural in methods.

@@ -44,14 +44,7 @@ Held-Out Equity Audit & Designated informal settlements & DKI \textit{Pergub~90}
 \end{tabularx}
 \end{table}
 
-\textit{From street blocks to uniform hexagons.} All layers are summarized onto equal-area hexagons roughly 920~m wide ($\approx 0.74\text{ km}^2$; 17,154 tiles across the study bounding box), as illustrated in Figure~\ref{fig:concept_hex}. To prevent rural farmland from skewing urban baselines and avoid circular population grids, analysis is restricted to a physical built-up mask: tiles classified as urban or peri-urban settlements that contain at least one residential home after removing factories, warehouses, ports, offices, and shopping malls mapped in OpenStreetMap \citep{Chamberlain2024}. Of 9,718 built-up tiles, 9,248 retain complete measurements across all 12 active indicators (470 tiles drop mainly due to persistent tropical cloud cover in thermal satellite scenes).
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/fig_concept_1_street_to_hex.pdf}
-\caption{How open satellite layers summarize a street block onto one $\approx 0.74\text{ km}^2$ hexagon: commercial roofs are masked out so only homes are counted, surface heat is paired with tree canopy, and terrain height is measured relative to the nearest river channel.}
-\label{fig:concept_hex}
-\end{figure}
+\textit{From street blocks to uniform hexagons.} All layers are summarized onto equal-area hexagons roughly 920~m wide ($\approx 0.74\text{ km}^2$; 17,154 tiles across the study bounding box). To prevent rural farmland from skewing urban baselines and avoid circular population grids, analysis is restricted to a physical built-up mask: tiles classified as urban or peri-urban settlements that contain at least one residential home after removing factories, warehouses, ports, offices, and shopping malls mapped in OpenStreetMap \citep{Chamberlain2024}. Of 9,718 built-up tiles, 9,248 retain complete measurements across all 12 active indicators (470 tiles drop mainly due to persistent tropical cloud cover in thermal satellite scenes).
 
 \textit{Hazard preparation and independent benchmarks.} Dry-season thermal composites are combined across 2021--2025 to preserve sharp detail without falling back to coarse sensors \citep{Voogt2003}, and each tile's local heat anomaly compares its temperature against nearby urban peers within roughly 2.6~km \citep{Chakraborty2019a, Stewart2012}. Flood susceptibility combines historical standing-water occurrence, average height above the nearest river channel, low-lying coastal share below 5~m, and paved surface fraction; steep upland slopes in Bogor are excluded so hillslope landslide terrain does not mix with lowland floodplains. Coarse nitrogen dioxide is excluded due to its severe scale mismatch on neighborhood tiles. Observed flood records and official \textit{Pergub~90} and \textit{KOTAKU} settlement boundaries remain strictly outside all UCVI inputs so validation and equity audits stay independent.
 
@@ -67,27 +60,13 @@ Equal weights are applied at every level: across the three hazard sub-domains (h
 \label{eq:mpi_plus}
     \text{MPI}^+_i = M_i + S_i \cdot cv_i, \qquad cv_i = \frac{S_i}{M_i},
 \end{equation}
-where $M_i$ and $S_i$ are the mean and standard deviation of tile $i$'s standardized components. As illustrated in Figure~\ref{fig:concept_mpi}, adding the imbalance penalty $S_i \cdot cv_i$ ensures that a severe single hazard pushes a neighborhood's score upward instead of being cancelled out by milder scores elsewhere. For planning, UCVI should be read as a relative spatial indicator comparing neighborhoods across the metropolitan grid rather than a direct household survey.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.88\textwidth]{figures/fig_concept_2_mpi_plus.pdf}
-\caption{Why simple averages can hide severe risk: two neighborhoods share an identical mean (105.0), but the $\text{MPI}^+$ imbalance penalty pushes the flood-spiking neighborhood upward (+1.11) rather than letting lower heat and air scores mask the threat.}
-\label{fig:concept_mpi}
-\end{figure}
+where $M_i$ and $S_i$ are the mean and standard deviation of tile $i$'s standardized components. Adding the imbalance penalty $S_i \cdot cv_i$ ensures that a severe single hazard pushes a neighborhood's score upward instead of being cancelled out by milder scores elsewhere. For planning, UCVI should be read as a relative spatial indicator comparing neighborhoods across the metropolitan grid rather than a direct household survey.
 
 To verify that spatial rankings are not artifacts of one formula, UCVI is checked against outlier-capped min--max scaling, arithmetic and geometric means, risk-averse ordered averages \citep{Malczewski2006}, and 1,000 random weight perturbations ($\pm 20\%$; \citealt{Becker2017, OECD2008}). Every indicator is also rolled up to seven-times-larger parent hexagons ($\approx 5.16\text{ km}^2$) to quantify how much neighborhood variance and hotspot overlap would vanish on a coarser grid \citep{Fotheringham1991, Gotway2002}.
 
 \subsection{Equity Audit, Flood Validation, and Spillover Modeling}
 \textit{Equity audit and flood validation (RQ1).} Metropolitan inequality across tiles is summarized using hexagonal Gini ratios, Palma ratios, and local hotspot clustering (Local Moran's $I$; \citealt{Anselin1995, Mahajan2024, Rey2013}). Held-out \textit{Pergub~90} and \textit{KOTAKU} neighborhoods are compared against formal urban tiles on UCVI, individual pillars, and single hazards using rank-based significance tests (Mann--Whitney $U$), non-parametric effect sizes (Cliff's $\delta$), top-decile concentration ratios, and hotspot-cluster odds ratios. Independently, the flood-and-runoff sub-index is tested against observed historical floods from the Global Flood Database and Jakarta's municipal flood logs using precision--recall and rank-correlation metrics.
 
-\textit{Neighborhood spillover modeling (RQ2).} Because heat and floodwater move differently across urban space---while $\text{PM}_{2.5}$ reflects broad regional air transport---separate gradient-boosted tree models \citep{Chen2016, Ke2017} are fitted to daytime surface heat (regression) and observed flood occurrence (classification). For each hazard, a baseline model seeing only a tile's own attributes is benchmarked against a neighbor-aware model that adds surrounding conditions from one- and two-ring neighbors plus downhill-only upstream paving computed strictly from higher-elevation neighbors (Figure~\ref{fig:concept_spillover}). Geographic coordinates are omitted so models learn transferable physical relationships rather than memorizing map location. To guarantee honest generalization, models are trained on five municipalities and tested on the sixth held-out city (DKI Jakarta, Tangerang, Bekasi, Depok, Bogor, and Karawang), removing a one-tile buffer along each border during training \citep{Ploton2020, Roberts2017}, with spillover gains verified via paired block-bootstrap tests (1,000 resamples).
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.90\textwidth]{figures/fig_concept_4_spatial_spillover.pdf}
-\caption{Physical logic behind neighborhood spillover features: paved surroundings radiate heat inward from all directions (A), whereas stormwater drains downhill strictly from higher-elevation paved neighbors and never flows uphill (B).}
-\label{fig:concept_spillover}
-\end{figure}
+\textit{Neighborhood spillover modeling (RQ2).} Because heat and floodwater move differently across urban space---while $\text{PM}_{2.5}$ reflects broad regional air transport---separate gradient-boosted tree models \citep{Chen2016, Ke2017} are fitted to daytime surface heat (regression) and observed flood occurrence (classification). For each hazard, a baseline model seeing only a tile's own attributes is benchmarked against a neighbor-aware model that adds surrounding conditions from one- and two-ring neighbors plus downhill-only upstream paving computed strictly from higher-elevation neighbors. Geographic coordinates are omitted so models learn transferable physical relationships rather than memorizing map location. To guarantee honest generalization, models are trained on five municipalities and tested on the sixth held-out city (DKI Jakarta, Tangerang, Bekasi, Depok, Bogor, and Karawang), removing a one-tile buffer along each border during training \citep{Ploton2020, Roberts2017}, with spillover gains verified via paired block-bootstrap tests (1,000 resamples).
 
 \textit{Explainable risk drivers (RQ3).} Exact Shapley attribution for decision trees \citep{Lundberg2020} decomposes every worst-tier hotspot's predicted heat and flood risk into exact percentage shares from local neighborhood deficits versus surrounding spillover effects, alongside the strongest reinforcing feature pairs.
