@@ -1,0 +1,196 @@
+{
+  "qa": {
+    "total_grid_cells": 17154,
+    "urban_built_up_cells": 9718,
+    "modelled_cells_pre_clip": 9248,
+    "strict_admin_clip_applied": true,
+    "dropped_outside_study_area_cells": 1529,
+    "modelled_cells": 7719,
+    "retained_coastal_or_low_building_anomaly_cells": 102,
+    "dropped_incomplete_urban_cells": 470,
+    "no2_excluded": true,
+    "active_indicator_count": 12,
+    "missing_qa": {
+      "lst_k": {
+        "role": "active",
+        "missing_in_urban_mask": 443,
+        "missing_pct_urban_mask": 4.559,
+        "missing_in_modelled": 0,
+        "median_modelled": 312.0230438446811,
+        "p10_modelled": 307.4309594056244,
+        "p90_modelled": 317.3655491149308
+      },
+      "dlst_local_ring_k5": {
+        "role": "active",
+        "missing_in_urban_mask": 451,
+        "missing_pct_urban_mask": 4.641,
+        "missing_in_modelled": 0,
+        "median_modelled": -0.041797956476386844,
+        "p10_modelled": -2.2743928781071303,
+        "p90_modelled": 2.4630773342025574
+      },
+      "jrc_water_occurrence": {
+        "role": "active",
+        "missing_in_urban_mask": 0,
+        "missing_pct_urban_mask": 0.0,
+        "missing_in_modelled": 0,
+        "median_modelled": 1.4376698247480488e-07,
+        "p10_modelled": 0.0,
+        "p90_modelled": 0.0019852907195981114
+      },
+      "hand_mean_m": {
+        "role": "active",
+        "missing_in_urban_mask": 4,
+        "missing_pct_urban_mask": 0.041,
+        "missing_in_modelled": 0,
+        "median_modelled": 4.174281636742684,
+        "p10_modelled": 0.7421636429309524,
+        "p90_modelled": 22.054555590389448
+      },
+      "lecz_share_lt5m": {
+        "role": "active",
+        "missing_in_urban_mask": 0,
+        "missing_pct_urban_mask": 0.0,
+        "missing_in_modelled": 0,
+        "median_modelled": 0.0,
+        "p10_modelled": 0.0,
+        "p90_modelled": 0.7031843362561826
+      },
+      "wc_impervious_share": {
+        "role": "active",
+        "missing_in_urban_mask": 0,
+        "missing_pct_urban_mask": 0.0,
+        "missing_in_modelled": 0,
+        "median_modelled": 0.2689155330322891,
+        "p10_modelled": 0.043394117789230864,
+        "p90_modelled": 0.8502869882059425
+      },
+      "pm25": {
+        "role": "active",
+        "missing_in_urban_mask": 0,
+        "missing_pct_urban_mask": 0.0,
+        "missing_in_modelled": 0,
+        "median_modelled": 29.60509558318568,
+        "p10_modelled": 22.777366122287745,
+        "p90_modelled": 43.75530710760673
+      },
+      "res_building_density_km2": {
+        "role": "active",
+        "missing_in_urban_mask": 0,
+        "missing_pct_urban_mask": 0.0,
+        "missing_in_modelled": 0,
+        "median_modelled": 957.117719697479,
+        "p10_modelled": 193.85806937481047,
+        "p90_modelled": 3240.780486980471
+      },
+      "smod_code": {
+        "role": "active",
+        "missing_in_urban_mask": 0,
+        "missing_pct_urban_mask": 0.0,
+        "missing_in_modelled": 0,
+        "median_modelled": 30.0,
+        "p10_modelled": 21.0,
+        "p90_modelled": 30.0
+      },
+      "res_share_lt50": {
+        "role": "active",
+        "missing_in_urban_mask": 0,
+        "missing_pct_urban_mask": 0.0,
+        "missing_in_modelled": 0,
+        "median_modelled": 0.3407917383820998,
+        "p10_modelled": 0.23770491803278687,
+        "p90_modelled": 0.5219209210725646
+      },
+      "res_nn_p25": {
+        "role": "active",
+        "missing_in_urban_mask": 16,
+        "missing_pct_urban_mask": 0.165,
+        "missing_in_modelled": 0,
+        "median_modelled": 7.981813499928748,
+        "p10_modelled": 6.198461056981985,
+        "p90_modelled": 9.38194383589503
+      },
+      "ndvi": {
+        "role": "active",
+        "missing_in_urban_mask": 0,
+        "missing_pct_urban_mask": 0.0,
+        "missing_in_modelled": 0,
+        "median_modelled": 0.3952593093175386,
+        "p10_modelled": 0.20628076546897628,
+        "p90_modelled": 0.5697746954669847
+      },
+      "jrc_water_seasonality": {
+        "role": "auxiliary",
+        "missing_in_urban_mask": 0,
+        "missing_pct_urban_mask": 0.0,
+        "missing_in_modelled": 0,
+        "median_modelled": 0.0,
+        "p10_modelled": 0.0,
+        "p90_modelled": 0.16747994365426663
+      },
+      "jrc_water_recurrence": {
+        "role": "auxiliary",
+        "missing_in_urban_mask": 0,
+        "missing_pct_urban_mask": 0.0,
+        "missing_in_modelled": 0,
+        "median_modelled": 0.0009680679925401822,
+        "p10_modelled": 0.0,
+        "p90_modelled": 0.07097710088759154
+      },
+      "hand_p10_m": {
+        "role": "auxiliary",
+        "missing_in_urban_mask": 4,
+        "missing_pct_urban_mask": 0.041,
+        "missing_in_modelled": 0,
+        "median_modelled": 0.0,
+        "p10_modelled": 0.0,
+        "p90_modelled": 3.5
+      },
+      "hand_share_lt2m": {
+        "role": "auxiliary",
+        "missing_in_urban_mask": 4,
+        "missing_pct_urban_mask": 0.041,
+        "missing_in_modelled": 0,
+        "median_modelled": 0.29105886390938734,
+        "p10_modelled": 0.06906999971014768,
+        "p90_modelled": 0.9615808443313577
+      },
+      "elev_mean_m": {
+        "role": "auxiliary",
+        "missing_in_urban_mask": 0,
+        "missing_pct_urban_mask": 0.0,
+        "missing_in_modelled": 0,
+        "median_modelled": 32.74965910739947,
+        "p10_modelled": 4.50768153707965,
+        "p90_modelled": 269.68974996807003
+      },
+      "dist_coast_km": {
+        "role": "auxiliary",
+        "missing_in_urban_mask": 0,
+        "missing_pct_urban_mask": 0.0,
+        "missing_in_modelled": 0,
+        "median_modelled": 25.510808163911012,
+        "p10_modelled": 6.2368828772713965,
+        "p90_modelled": 54.198670062513145
+      },
+      "wc_veg_share": {
+        "role": "auxiliary",
+        "missing_in_urban_mask": 0,
+        "missing_pct_urban_mask": 0.0,
+        "missing_in_modelled": 0,
+        "median_modelled": 0.6920694009941442,
+        "p10_modelled": 0.13785540805438296,
+        "p90_modelled": 0.9499327687873373
+      },
+      "wc_water_share": {
+        "role": "auxiliary",
+        "missing_in_urban_mask": 0,
+        "missing_pct_urban_mask": 0.0,
+        "missing_in_modelled": 0,
+        "median_modelled": 0.0,
+        "p10_modelled": 0.0,
+        "p90_modelled": 0.018830725094961403
+      }
+    }
+  }
+}

@@ -1,11 +1,12 @@
 """
-UCVI data seam (ADR 0006, Ticket 01):
+UCVI data seam (ADR 0006 & ADR 0007, Ticket 01):
 - Declarative config loader with explicit NO2 exclusion check
 - Metric-CRS coastline distance calculation (EPSG:32748, zero geographic-CRS warnings)
 - Cache-first GEE layer builders for HAND (MERIT Hydro), LECZ (Copernicus GLO-30), and
   ESA WorldCover 10 m impervious/vegetation/water fractions
+- Strict Jabodetabek + Karawang administrative clip (`municipality_group != "other"`)
 - IPCC AR6 feature assembly on the urban-masked H3 Res-8 grid (`is_modelled`)
-- Data-driven H3 Res-8 vs. Res-7 hex-resolution & MAUP assessment
+- Dormant H3 Res-8 vs. Res-7 helper retained for backward compatibility (retired from active CLI per ADR 0007)
 """
 
 from __future__ import annotations
@@ -318,8 +319,8 @@ def ensure_ucvi_hydro_impervious_layers(
     ee_project: str | None = None,
 ) -> dict[str, pd.DataFrame]:
     """
-    Loads cached `hand.parquet`, `lecz.parquet`, and `worldcover.parquet` from `layer_dir`.
-    Only initializes Earth Engine and pulls missing layers when `fetch_missing=True`.
+    Loads cached `jrc_water.parquet`, `hand.parquet`, `lecz.parquet`, and `worldcover.parquet`
+    from `layer_dir`. Only initializes Earth Engine and pulls missing layers when `fetch_missing=True`.
     """
     layer_dir = Path(layer_dir)
     builders = {
@@ -369,6 +370,46 @@ def ensure_ucvi_hydro_impervious_layers(
 # -----------------------------------------------------------------------------
 
 
+def apply_strict_admin_clip(
+    df: pd.DataFrame,
+    admin_gdf: gpd.GeoDataFrame,
+    *,
+    study_area_groups: Sequence[str] | None = None,
+    name_col: str = "clean_name",
+) -> pd.DataFrame:
+    """
+    Assigns `admin_name` and `municipality_group` via `assign_municipalities()`
+    (preserving enclosed-city polygon priority for Kota Depok) and clips `is_modelled`
+    strictly to Jabodetabek + Karawang (`municipality_group in study_area_groups`).
+
+    Coastal fishpond / low-building cells inside the administrative boundary are
+    intentionally retained and documented rather than silently dropped (ADR 0007).
+    """
+    from .justice import assign_municipalities
+
+    allowed = set(
+        study_area_groups
+        if study_area_groups is not None
+        else ("dki_jakarta", "tangerang", "bekasi", "depok", "bogor", "karawang")
+    )
+    out = df.copy()
+    muni_df = assign_municipalities(list(out.index), admin_gdf, name_col=name_col)
+    out["admin_name"] = muni_df["admin_name"]
+    out["municipality_group"] = muni_df["municipality_group"]
+    out["is_in_study_area"] = out["municipality_group"].isin(allowed)
+    if "is_urban_built_up" in out.columns and "has_complete_ucvi_features" in out.columns:
+        out["is_modelled"] = (
+            out["is_urban_built_up"].fillna(False).astype(bool)
+            & out["has_complete_ucvi_features"].fillna(False).astype(bool)
+            & out["is_in_study_area"]
+        )
+    elif "is_modelled" in out.columns:
+        out["is_modelled"] = out["is_modelled"].fillna(False).astype(bool) & out["is_in_study_area"]
+    else:
+        out["is_modelled"] = out["is_in_study_area"]
+    return out
+
+
 def assemble_ucvi_features(
     layer_dir: str | Path,
     ucvi_cfg: dict[str, Any],
@@ -376,14 +417,16 @@ def assemble_ucvi_features(
     cells: Sequence[str] | None = None,
     ring_k: int | None = None,
     min_ring_cells: int | None = None,
+    admin_gdf: gpd.GeoDataFrame | None = None,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """
     Assembles `ucvi_features_h3_res8` from cached Parquet layers under `layer_dir`.
 
     Explicitly excludes `no2` (never reads `no2.parquet`), applies the pure physical
     Urban Built-Up Mask (`GHS-SMOD in {21, 22, 23, 30}` & `residential_building_count >= 1`),
-    computes `dlst_local_ring_k5` and `res_building_density_km2`, and returns a structured
-    missing-value QA report.
+    computes `dlst_local_ring_k5` and `res_building_density_km2`, optionally applies the
+    strict Jabodetabek + Karawang administrative clip when `admin_gdf` is provided, and
+    returns a structured missing-value QA report.
     """
     layer_dir = Path(layer_dir)
     loaded: dict[str, pd.DataFrame] = {}
@@ -461,11 +504,34 @@ def assemble_ucvi_features(
         finite_mask &= np.isfinite(vals)
 
     df["has_complete_ucvi_features"] = finite_mask
-    df["is_modelled"] = df["is_urban_built_up"] & df["has_complete_ucvi_features"]
+    pre_clip_modelled = df["is_urban_built_up"] & df["has_complete_ucvi_features"]
+    df["is_modelled"] = pre_clip_modelled
+
+    strict_clip_applied = False
+    dropped_outside_study_area = 0
+    if bool(spatial.get("strict_admin_clip", True)):
+        if admin_gdf is not None:
+            study_groups = spatial.get(
+                "study_area_groups",
+                ["dki_jakarta", "tangerang", "bekasi", "depok", "bogor", "karawang"],
+            )
+            df = apply_strict_admin_clip(df, admin_gdf, study_area_groups=study_groups)
+            strict_clip_applied = True
+            dropped_outside_study_area = int((pre_clip_modelled & ~df["is_in_study_area"]).sum())
+        else:
+            logger.warning(
+                "strict_admin_clip=True in config, but admin_gdf=None; skipping administrative clip."
+            )
 
     # Missing-value QA per indicator (active + auxiliary physical columns)
     urban_df = df[df["is_urban_built_up"]]
     modelled_df = df[df["is_modelled"]]
+    coastal_or_low_bldg = int(
+        (
+            (modelled_df["jrc_water_occurrence"].astype(float) > 0.70)
+            | (modelled_df["residential_building_count"].astype(float) < 10)
+        ).sum()
+    ) if len(modelled_df) else 0
     aux_cols = [
         c
         for c in (
@@ -500,25 +566,44 @@ def assemble_ucvi_features(
     qa = {
         "total_grid_cells": int(len(df)),
         "urban_built_up_cells": int(df["is_urban_built_up"].sum()),
+        "modelled_cells_pre_clip": int(pre_clip_modelled.sum()),
+        "strict_admin_clip_applied": strict_clip_applied,
+        "dropped_outside_study_area_cells": dropped_outside_study_area,
         "modelled_cells": int(df["is_modelled"].sum()),
+        "retained_coastal_or_low_building_anomaly_cells": coastal_or_low_bldg,
         "dropped_incomplete_urban_cells": int((df["is_urban_built_up"] & ~df["has_complete_ucvi_features"]).sum()),
         "no2_excluded": True,
         "active_indicator_count": len(active_indicator_cols),
         "missing_qa": missing_qa,
     }
     logger.info(
-        "Assembled UCVI table: %d total cells, %d urban built-up, %d modelled (%d incomplete dropped).",
+        "Assembled UCVI table: %d total cells, %d urban built-up, %d modelled "
+        "(%d incomplete dropped, %d outside study area dropped, %d coastal/low-building retained).",
         qa["total_grid_cells"],
         qa["urban_built_up_cells"],
         qa["modelled_cells"],
         qa["dropped_incomplete_urban_cells"],
+        qa["dropped_outside_study_area_cells"],
+        qa["retained_coastal_or_low_building_anomaly_cells"],
     )
     return df, qa
 
 
 # -----------------------------------------------------------------------------
-# H3 Res-8 vs. Res-7 hex-resolution & MAUP assessment
+# Dormant H3 Res-8 vs. Res-7 helper (retired from active pipeline per ADR 0007)
 # -----------------------------------------------------------------------------
+
+_DEFAULT_RESOLUTION_AUDIT_CFG: dict[str, Any] = {
+    "res8_area_km2": 0.7373,
+    "res7_area_km2": 5.1613,
+    "retired_reference": {
+        "no2": {
+            "native_pixel_area_km2": 19.25,
+            "native_scale_m": 4387.0,
+            "reason": "Dropped per ADR 0006 due to severe Change-of-Support mismatch on H3 Res-8",
+        }
+    },
+}
 
 
 def assess_hex_resolution(
@@ -526,16 +611,12 @@ def assess_hex_resolution(
     ucvi_cfg: dict[str, Any],
 ) -> dict[str, Any]:
     """
+    [Dormant / retired from active pipeline per ADR 0007]
     Rolls up `is_modelled` H3 Res-8 cells to their H3 Res-7 parents (`h3.cell_to_parent(..., 7)`)
-    and quantifies:
-    - Pixel-to-cell spatial support ratios at Res-8 vs. Res-7
-    - Variance decomposition: between-parent ICC (`var_between / var_total`) and
-      `within_parent_var_lost_share = 1 - ICC` (fraction of micro-scale variance smoothed out at Res-7)
-    - Dispersion (`std`, `iqr`, `p90_p10_span`) at Res-8 vs. Res-7
-    - Top-quintile hotspot retention (Jaccard overlap & Spearman rho between Res-8 and parent Res-7 mean)
+    and quantifies support ratios, between-parent ICC, dispersion, and top-quintile overlap.
     """
     parent_res = int(ucvi_cfg["spatial"].get("parent_res", 7))
-    audit_cfg = ucvi_cfg["resolution_audit"]
+    audit_cfg = ucvi_cfg.get("resolution_audit", _DEFAULT_RESOLUTION_AUDIT_CFG)
     res8_area_km2 = float(audit_cfg["res8_area_km2"])
     res7_area_km2 = float(audit_cfg["res7_area_km2"])
 
@@ -631,13 +712,22 @@ def assess_hex_resolution(
 
 
 def run_ticket01_cli(argv: Sequence[str] | None = None) -> dict[str, Any]:
-    """CLI entry point to pull missing hydro-impervious GEE layers, assemble UCVI table, and audit H3 resolution."""
-    parser = argparse.ArgumentParser(description="UCVI Ticket 01: Hydro-impervious layers, assembly & H3 resolution audit")
+    """CLI entry point to assemble strictly clipped UCVI H3 Res-8 feature table from cached layers."""
+    import geopandas as gpd
+
+    parser = argparse.ArgumentParser(
+        description="UCVI Ticket 01: Hydro-impervious layers & strictly clipped H3 Res-8 assembly (ADR 0007)"
+    )
     parser.add_argument("--ucvi-config", default="configs/ucvi.yaml")
     parser.add_argument("--layer-dir", default="data/interim/layers")
+    parser.add_argument("--admin-geojson", default=None)
     parser.add_argument("--output-parquet", default="data/processed/ucvi_features_h3_res8.parquet")
-    parser.add_argument("--audit-json", default="reports/ucvi_resolution_audit.json")
-    parser.add_argument("--fetch-missing", action="store_true", help="Pull missing HAND/LECZ/WorldCover from live GEE")
+    parser.add_argument("--qa-json", default="reports/ucvi_feature_qa.json")
+    parser.add_argument(
+        "--fetch-missing",
+        action="store_true",
+        help="Pull missing JRC water/HAND/LECZ/WorldCover from live GEE",
+    )
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -647,17 +737,21 @@ def run_ticket01_cli(argv: Sequence[str] | None = None) -> dict[str, Any]:
     base_cells = list(pd.read_parquet(layer_dir / "settlement_class.parquet").index)
     ensure_ucvi_hydro_impervious_layers(layer_dir, base_cells, ucvi_cfg, fetch_missing=args.fetch_missing)
 
-    df, qa = assemble_ucvi_features(layer_dir, ucvi_cfg, cells=base_cells)
-    out_parquet = Path(args.output_parquet)
-    write_table_with_provenance(df, out_parquet, {"ticket": "01", "qa": qa})
+    admin_path = args.admin_geojson or ucvi_cfg["spatial"].get(
+        "admin_boundaries_geojson", "data/interim/admin_boundaries_study_area.geojson"
+    )
+    admin_gdf = gpd.read_file(admin_path) if ucvi_cfg["spatial"].get("strict_admin_clip", True) else None
 
-    audit = assess_hex_resolution(df, ucvi_cfg)
-    audit_payload = {"qa": qa, "resolution_audit": audit}
-    audit_path = Path(args.audit_json)
-    audit_path.parent.mkdir(parents=True, exist_ok=True)
-    audit_path.write_text(json.dumps(audit_payload, indent=2), encoding="utf-8")
-    logger.info("Wrote %s and %s", out_parquet, audit_path)
-    return audit_payload
+    df, qa = assemble_ucvi_features(layer_dir, ucvi_cfg, cells=base_cells, admin_gdf=admin_gdf)
+    out_parquet = Path(args.output_parquet)
+    write_table_with_provenance(df, out_parquet, {"ticket": "01", "adr": "0007", "qa": qa})
+
+    qa_path = Path(args.qa_json)
+    qa_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(qa_path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps({"qa": qa}, indent=2) + "\n")
+    logger.info("Wrote %s and %s", out_parquet, qa_path)
+    return {"qa": qa}
 
 
 if __name__ == "__main__":

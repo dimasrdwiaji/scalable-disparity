@@ -1,13 +1,15 @@
-"""Urban Climate Vulnerability Index (UCVI) package (ADR 0006)."""
+"""Urban Climate Vulnerability Index (UCVI) package (ADR 0006 & ADR 0007)."""
 
 from .. import data as _data_pkg  # noqa: F401 - ensures PROJ_LIB/PROJ_DATA sanitization before GeoPandas
 from .composite import (
     compute_mpi_plus,
     compute_ucvi_composite,
+    generate_interior_simplex_weights,
     normalize_percentile_mpi,
     run_composite_sensitivity,
 )
 from .data import (
+    apply_strict_admin_clip,
     assemble_ucvi_features,
     assess_hex_resolution,
     compute_dist_coast_km,
@@ -43,6 +45,7 @@ from .validation import (
 __all__ = [
     "SpatialBlockFold",
     "aggregate_bpbd_flood_to_h3",
+    "apply_strict_admin_clip",
     "assemble_ucvi_features",
     "assert_no_inarisk_layers",
     "assert_no_raw_coordinates",
@@ -59,6 +62,7 @@ __all__ = [
     "compute_ucvi_composite",
     "ensure_ucvi_hydro_impervious_layers",
     "fetch_bpbd_dki_flood_geojson",
+    "generate_interior_simplex_weights",
     "load_or_build_bpbd_flood",
     "load_or_build_gfd_flood",
     "load_ucvi_config",

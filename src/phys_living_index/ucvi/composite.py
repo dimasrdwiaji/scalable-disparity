@@ -1,11 +1,12 @@
 """
-UCVI Composite Engine & Sensitivity Suite (ADR 0006, Ticket 02):
+UCVI Composite Engine & Sensitivity Suite (ADR 0006 & ADR 0007, Ticket 02):
 - Empirical percentile-rank normalization rescaled to exact mean 100.0, SD 10.0 (higher = worse risk)
 - Unified non-compensatory penalty-added Mazziotta-Pareto Index: MPI+_i = M_i + S_i * cv_i
-- Equal normative weights across IPCC AR6 sub-domains and pillars (H, E, V -> UCVI)
+- Equal normative weights as transparent baseline across sub-domains and pillars (H, E, V -> UCVI)
 - Automated sensitivity suite: winsorized min-max, Arithmetic Mean, Geometric Mean,
-  Ordered Weighted Averaging (risk-averse & risk-neutral), 1,000 Dirichlet weight draws,
-  H3 Res-8 vs. Res-7 composite roll-up stability, and top-quintile co-occurrence matrix.
+  Ordered Weighted Averaging (risk-averse & risk-neutral), exact 37-point interior simplex
+  weight grid (w >= 0.1, step 0.1, no zeros, plus exact (1/3, 1/3, 1/3)) on both pillars and
+  hazard sub-domains, and top-quintile co-occurrence summary.
 """
 
 from __future__ import annotations
@@ -17,7 +18,6 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-import h3
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
@@ -26,6 +26,52 @@ from ..data.gee import write_table_with_provenance
 from .data import iter_ucvi_indicators, load_ucvi_config
 
 logger = logging.getLogger(__name__)
+
+
+def generate_interior_simplex_weights(
+    min_weight: float = 0.1,
+    step: float = 0.1,
+    include_exact_equal: bool = True,
+) -> list[tuple[float, float, float]]:
+    """
+    Generates all interior 3-part weight triples on the discrete simplex with every
+    component >= `min_weight` (strictly positive, no zeros), grid increment `step`,
+    summing to `1.0`, optionally including the exact equal baseline `(1/3, 1/3, 1/3)`.
+
+    With defaults (`min_weight=0.1, step=0.1, include_exact_equal=True`), returns
+    exact 37 unique triples: `(1/3, 1/3, 1/3)` followed by the 36 integer-tenth
+    interior combinations from `(0.1, 0.1, 0.8)` through `(0.8, 0.1, 0.1)`.
+    """
+    if not (np.isfinite(step) and np.isfinite(min_weight)) or step <= 0.0 or min_weight <= 0.0:
+        raise ValueError("min_weight and step must be finite and strictly positive (no zero weights)")
+
+    scale = round(1.0 / step)
+    if abs(scale * step - 1.0) > 1e-9:
+        raise ValueError(f"step={step} must evenly divide 1.0")
+
+    min_units = round(min_weight * scale)
+    if abs(min_units / scale - min_weight) > 1e-9:
+        raise ValueError(f"min_weight={min_weight} must be an exact multiple of step={step}")
+    if 3 * min_units > scale:
+        raise ValueError("3 * min_weight cannot exceed 1.0")
+
+    grid: list[tuple[float, float, float]] = []
+    for i in range(min_units, scale - 2 * min_units + 1):
+        for j in range(min_units, scale - i - min_units + 1):
+            k = scale - i - j
+            if k >= min_units:
+                grid.append((round(i / scale, 10), round(j / scale, 10), round(k / scale, 10)))
+
+    if include_exact_equal:
+        eq = (1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0)
+        already_present = any(
+            abs(a - eq[0]) < 1e-9 and abs(b - eq[1]) < 1e-9 and abs(c - eq[2]) < 1e-9
+            for a, b, c in grid
+        )
+        if not already_present:
+            grid = [eq, *grid]
+
+    return grid
 
 
 def normalize_percentile_mpi(
@@ -122,10 +168,11 @@ def compute_ucvi_composite(
     norm_mode: str = "percentile_mpi",
 ) -> pd.DataFrame:
     """
-    Computes normalized indicators, IPCC AR6 sub-domains, pillars (`ucvi_hazard`,
-    `ucvi_exposure`, `ucvi_vulnerability`), unified `MPI+` (`ucvi_score`), plain
-    pillar mean (`ucvi_mean`), imbalance penalty (`ucvi_penalty`), and 0-100 display
-    percentile (`ucvi_pct`) strictly on `is_modelled` cells.
+    Computes normalized indicators (`mean == 100.0`, `SD == 10.0`), sub-domains,
+    three pillars (`ucvi_hazard`, `ucvi_exposure`, `ucvi_vulnerability` for
+    Neighborhood Morphology and Green Buffering), unified `MPI+` (`ucvi_score`),
+    plain pillar mean (`ucvi_mean`), imbalance penalty (`ucvi_penalty`), and 0-100
+    display percentile (`ucvi_pct`) strictly on `is_modelled` cells.
     """
     comp_cfg = ucvi_cfg["composite"]
     mpi_mean = float(comp_cfg.get("mpi_mean", 100.0))
@@ -137,7 +184,12 @@ def compute_ucvi_composite(
     if len(mod_idx) == 0:
         raise ValueError("Cannot compute UCVI composite with zero is_modelled cells")
 
-    norm_fn = normalize_percentile_mpi if norm_mode == "percentile_mpi" else _normalize_winsorized_mpi
+    if norm_mode == "percentile_mpi":
+        norm_fn = normalize_percentile_mpi
+    elif norm_mode == "winsorized_minmax":
+        norm_fn = _normalize_winsorized_mpi
+    else:
+        raise ValueError(f"Unsupported norm_mode: {norm_mode!r}")
 
     # Step 1: Normalize all active indicators strictly over modelled cells
     for ind in iter_ucvi_indicators(ucvi_cfg):
@@ -209,7 +261,7 @@ def _rank_comparison(ref: pd.Series, alt: pd.Series, top_q: float = 0.90) -> dic
 
 
 def _compute_cooccurrence_summary(mod: pd.DataFrame) -> dict[str, Any]:
-    """Top-quintile co-occurrence across the 3 Hazard sub-domains, Exposure, and Vulnerability."""
+    """Top-quintile co-occurrence across the 3 Hazard sub-domains, Exposure, and Morphology & Green Buffering."""
     domains = {
         "thermal": "ucvi_sub_thermal",
         "flood_runoff": "ucvi_sub_flood_runoff",
@@ -248,12 +300,84 @@ def _compute_cooccurrence_summary(mod: pd.DataFrame) -> dict[str, Any]:
     return {"hazard_overlap_counts": counts, "pairwise_top20": pairwise}
 
 
+def _summarize_simplex_audit(
+    mod: pd.DataFrame,
+    ref: pd.Series,
+    weights: Sequence[tuple[float, float, float]],
+    *,
+    mode: str,
+    top_q: float = 0.90,
+) -> dict[str, Any]:
+    """Evaluates all simplex triples on pillars (H, E, V) or hazard subdomains."""
+    n_combos = len(weights)
+    p_cols = ["ucvi_hazard", "ucvi_exposure", "ucvi_vulnerability"]
+    haz_sub_cols = ["ucvi_sub_thermal", "ucvi_sub_flood_runoff", "ucvi_sub_air_quality"]
+
+    ref_top = set(ref[ref >= ref.quantile(top_q)].index)
+    top_counts = pd.Series(0, index=mod.index, dtype=int)
+    rhos: list[float] = []
+    jaccards: list[float] = []
+    exact_equal_max_diff: float | None = None
+
+    for w in weights:
+        if mode == "pillars":
+            alt = compute_mpi_plus(mod, p_cols, weights=w)
+        elif mode == "hazards":
+            haz_alt = compute_mpi_plus(mod, haz_sub_cols, weights=w)
+            alt_df = pd.DataFrame(
+                {
+                    "ucvi_hazard": haz_alt,
+                    "ucvi_exposure": mod["ucvi_exposure"],
+                    "ucvi_vulnerability": mod["ucvi_vulnerability"],
+                },
+                index=mod.index,
+            )
+            alt = compute_mpi_plus(alt_df, p_cols, weights=(1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0))
+        else:
+            raise ValueError(f"Unsupported simplex mode: {mode!r}")
+
+        is_equal = all(abs(wi - 1.0 / 3.0) < 1e-9 for wi in w)
+        if is_equal:
+            exact_equal_max_diff = float(np.max(np.abs(alt.to_numpy() - ref.to_numpy())))
+
+        r_i, _ = spearmanr(ref, alt)
+        rhos.append(float(r_i))
+        alt_top_mask = alt >= alt.quantile(top_q)
+        top_counts += alt_top_mask.astype(int)
+        alt_top = set(alt[alt_top_mask].index)
+        jaccards.append(len(ref_top & alt_top) / max(len(ref_top | alt_top), 1))
+
+    mostly_cutoff = int(np.ceil(0.75 * n_combos))
+    always_n = int((top_counts == n_combos).sum())
+    mostly_n = int(((top_counts >= mostly_cutoff) & (top_counts < n_combos)).sum())
+    sensitive_n = int(((top_counts >= 1) & (top_counts < mostly_cutoff)).sum())
+    never_n = int((top_counts == 0).sum())
+
+    return {
+        "combinations": n_combos,
+        "min_weight": round(min(min(w) for w in weights), 4),
+        "max_weight": round(max(max(w) for w in weights), 4),
+        "exact_equal_included": exact_equal_max_diff is not None,
+        "exact_equal_max_abs_diff": round(exact_equal_max_diff, 12) if exact_equal_max_diff is not None else None,
+        "top_q": top_q,
+        "spearman_rho_min": round(float(np.min(rhos)), 4),
+        "spearman_rho_median": round(float(np.median(rhos)), 4),
+        "spearman_rho_max": round(float(np.max(rhos)), 4),
+        "top10_jaccard_min": round(float(np.min(jaccards)), 4),
+        "top10_jaccard_median": round(float(np.median(jaccards)), 4),
+        "top10_jaccard_max": round(float(np.max(jaccards)), 4),
+        "baseline_top10_cells": len(ref_top),
+        "always_top10_cells": always_n,
+        "always_top10_pct_of_baseline_top10": round(100.0 * always_n / max(len(ref_top), 1), 2),
+        "mostly_top10_cells": mostly_n,
+        "priority_sensitive_cells": sensitive_n,
+        "never_top10_cells": never_n,
+    }
+
+
 def run_composite_sensitivity(
     df_scored: pd.DataFrame,
     ucvi_cfg: dict[str, Any],
-    *,
-    seed: int = 42,
-    dirichlet_draws: int | None = None,
 ) -> dict[str, Any]:
     """
     Audits `ucvi_score` (unified MPI+) rank stability against:
@@ -261,13 +385,23 @@ def run_composite_sensitivity(
     2. Arithmetic Mean across (H, E, V)
     3. Geometric Mean (H * E * V)^(1/3) on positive 1-100 percentile ranks
     4. Ordered Weighted Averaging (OWA): risk-averse [0.6, 0.3, 0.1] & risk-neutral [1/3, 1/3, 1/3]
-    5. Monte Carlo Dirichlet weight perturbations (+/-20% around equal weights)
-    6. Cross-scale H3 Res-7 parent composite roll-up
+    5. Exact 37-point interior simplex weight grid (w >= 0.1, step 0.1, plus exact (1/3, 1/3, 1/3))
+       applied separately across (a) pillars (H, E, V) and (b) hazard sub-domains (Thermal, Flood/Runoff, PM2.5)
     """
     mod = df_scored[df_scored["is_modelled"]].copy()
     ref = mod["ucvi_score"]
     p_cols = ["ucvi_hazard", "ucvi_exposure", "ucvi_vulnerability"]
     p_mat = mod[p_cols].to_numpy(dtype=np.float64)
+
+    # Check standardized indicator invariants (mean == 100.0, std == 10.0)
+    ind_norm_check: dict[str, dict[str, float]] = {}
+    for ind in iter_ucvi_indicators(ucvi_cfg):
+        z_col = f"z_{ind['column']}"
+        if z_col in mod.columns:
+            ind_norm_check[z_col] = {
+                "mean": round(float(mod[z_col].mean()), 6),
+                "std": round(float(mod[z_col].std(ddof=0)), 6),
+            }
 
     # 1. Winsorized min-max normalization + MPI+
     wins_scored = compute_ucvi_composite(df_scored, ucvi_cfg, norm_mode="winsorized_minmax")
@@ -296,50 +430,24 @@ def run_composite_sensitivity(
         "owa_risk_neutral": _rank_comparison(ref, owa_neutral),
     }
 
-    # 5. Monte Carlo Dirichlet weight draws (+/-20% around equal 1/3 weights)
-    n_draws = int(
-        dirichlet_draws if dirichlet_draws is not None else ucvi_cfg["composite"].get("dirichlet_draws", 1000)
+    # 5. Exact 37-point interior simplex weight grid (ADR 0007)
+    simplex_cfg = ucvi_cfg["composite"].get("weight_simplex", {})
+    min_w = float(simplex_cfg.get("min_weight", 0.1))
+    step = float(simplex_cfg.get("step", 0.1))
+    include_eq = bool(simplex_cfg.get("include_exact_equal", True))
+    top_q = float(simplex_cfg.get("no_regrets_top_q", 0.90))
+    weights = generate_interior_simplex_weights(
+        min_weight=min_w,
+        step=step,
+        include_exact_equal=include_eq,
     )
-    rng = np.random.default_rng(seed)
-    # Alpha = 25 per pillar yields weight SD ~ 0.054 (~16% relative spread around 1/3)
-    w_draws = rng.dirichlet(np.array([25.0, 25.0, 25.0]), size=n_draws)
-    rhos = np.empty(n_draws, dtype=np.float64)
-    jaccards = np.empty(n_draws, dtype=np.float64)
-    ref_top10 = set(ref[ref >= ref.quantile(0.90)].index)
-    for i, w in enumerate(w_draws):
-        alt_i = compute_mpi_plus(mod, p_cols, weights=w)
-        r_i, _ = spearmanr(ref, alt_i)
-        rhos[i] = float(r_i)
-        top_i = set(alt_i[alt_i >= alt_i.quantile(0.90)].index)
-        jaccards[i] = len(ref_top10 & top_i) / max(len(ref_top10 | top_i), 1)
 
-    dirichlet_summary = {
-        "draws": n_draws,
-        "spearman_rho_median": round(float(np.median(rhos)), 4),
-        "spearman_rho_p05": round(float(np.quantile(rhos, 0.05)), 4),
-        "spearman_rho_p95": round(float(np.quantile(rhos, 0.95)), 4),
-        "top10_jaccard_median": round(float(np.median(jaccards)), 4),
-        "top10_jaccard_p05": round(float(np.quantile(jaccards, 0.05)), 4),
-        "top10_jaccard_p95": round(float(np.quantile(jaccards, 0.95)), 4),
-    }
-
-    # 6. Cross-scale H3 Res-7 parent composite roll-up
-    parent_res = int(ucvi_cfg["spatial"].get("parent_res", 7))
-    raw_cols = [ind["column"] for ind in iter_ucvi_indicators(ucvi_cfg)]
-    parents = pd.Series([h3.cell_to_parent(str(c), parent_res) for c in mod.index], index=mod.index)
-    df_r7 = mod[raw_cols].groupby(parents).mean()
-    df_r7["is_modelled"] = True
-    df_r7.index.name = "h3_index"
-    scored_r7 = compute_ucvi_composite(df_r7, ucvi_cfg)
-    mapped_r7_score = parents.map(scored_r7["ucvi_score"])
-
-    r8_r7_rho, _ = spearmanr(ref, mapped_r7_score)
-    top20_r8 = set(ref[ref >= ref.quantile(0.80)].index)
-    top20_r7 = set(mapped_r7_score[mapped_r7_score >= mapped_r7_score.quantile(0.80)].index)
-    top20_j = len(top20_r8 & top20_r7) / max(len(top20_r8 | top20_r7), 1)
+    simplex_pillars = _summarize_simplex_audit(mod, ref, weights, mode="pillars", top_q=top_q)
+    simplex_hazards = _summarize_simplex_audit(mod, ref, weights, mode="hazards", top_q=top_q)
 
     return {
         "modelled_cells": int(len(mod)),
+        "indicator_normalization_check": ind_norm_check,
         "ucvi_summary": {
             "mean": round(float(ref.mean()), 3),
             "std": round(float(ref.std(ddof=0)), 3),
@@ -352,19 +460,15 @@ def run_composite_sensitivity(
             "p90_mpi_penalty": round(float(mod["ucvi_penalty"].quantile(0.90)), 3),
         },
         "alternative_methods": alt_methods,
-        "dirichlet_mc": dirichlet_summary,
-        "res8_vs_res7": {
-            "res7_parent_cells": int(len(scored_r7)),
-            "spearman_rho": round(float(r8_r7_rho), 4),
-            "top20_hotspot_jaccard": round(float(top20_j), 4),
-        },
+        "weight_simplex_pillars": simplex_pillars,
+        "weight_simplex_hazards": simplex_hazards,
         "cooccurrence": _compute_cooccurrence_summary(mod),
     }
 
 
 def run_ticket02_cli(argv: Sequence[str] | None = None) -> dict[str, Any]:
-    """CLI entry point for Ticket 02: computes unified MPI+ UCVI and sensitivity suite."""
-    parser = argparse.ArgumentParser(description="UCVI Ticket 02: Unified MPI+ composite & sensitivity")
+    """CLI entry point for Ticket 02: computes unified MPI+ UCVI and 37-point simplex sensitivity suite."""
+    parser = argparse.ArgumentParser(description="UCVI Ticket 02: Unified MPI+ composite & 37-point simplex sensitivity")
     parser.add_argument("--ucvi-config", default="configs/ucvi.yaml")
     parser.add_argument("--input-parquet", default="data/processed/ucvi_features_h3_res8.parquet")
     parser.add_argument("--output-parquet", default="data/processed/ucvi_scored_h3_res8.parquet")
@@ -377,10 +481,15 @@ def run_ticket02_cli(argv: Sequence[str] | None = None) -> dict[str, Any]:
     scored = compute_ucvi_composite(df, ucvi_cfg)
     sens = run_composite_sensitivity(scored, ucvi_cfg)
 
-    write_table_with_provenance(scored, args.output_parquet, {"ticket": "02", "ucvi_summary": sens["ucvi_summary"]})
+    write_table_with_provenance(
+        scored,
+        args.output_parquet,
+        {"ticket": "02", "adr": "0007", "modelled_cells": sens["modelled_cells"], "ucvi_summary": sens["ucvi_summary"]},
+    )
     out_json = Path(args.sensitivity_json)
     out_json.parent.mkdir(parents=True, exist_ok=True)
-    out_json.write_text(json.dumps(sens, indent=2), encoding="utf-8")
+    with open(out_json, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(sens, indent=2) + "\n")
     logger.info("Wrote %s and %s", args.output_parquet, out_json)
     return sens
 

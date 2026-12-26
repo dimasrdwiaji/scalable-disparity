@@ -1,9 +1,9 @@
 """
-Offline seam tests for Ticket 01 (`ucvi_data`):
+Offline seam tests for Ticket 01 (`ucvi_data`, ADR 0006 & ADR 0007):
 - `configs/ucvi.yaml` validation & explicit NO2 exclusion
 - Metric-CRS coastline distance (`EPSG:32748`, zero geographic-CRS warnings)
-- Cache-first UCVI feature assembly on synthetic H3 Res-8 layers
-- H3 Res-8 -> Res-7 parent roll-up & variance-decomposition invariants
+- Cache-first UCVI feature assembly & strict Jabodetabek + Karawang admin clip
+- Dormant H3 Res-8 -> Res-7 helper invariants (retired from active CLI per ADR 0007)
 """
 
 from pathlib import Path
@@ -13,9 +13,10 @@ import h3
 import numpy as np
 import pandas as pd
 import pytest
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Polygon
 
 from phys_living_index.ucvi.data import (
+    apply_strict_admin_clip,
     assemble_ucvi_features,
     assess_hex_resolution,
     compute_dist_coast_km,
@@ -131,7 +132,20 @@ def test_load_ucvi_config_declares_three_pillars_and_excludes_no2():
     cfg = load_ucvi_config(REPO_ROOT / "configs" / "ucvi.yaml")
 
     assert cfg["spatial"]["h3_res"] == 8
-    assert cfg["spatial"]["parent_res"] == 7
+    assert cfg["spatial"]["strict_admin_clip"] is True
+    assert set(cfg["spatial"]["study_area_groups"]) == {
+        "dki_jakarta",
+        "tangerang",
+        "bekasi",
+        "depok",
+        "bogor",
+        "karawang",
+    }
+    assert "resolution_audit" not in cfg
+    assert cfg["composite"]["weight_simplex"]["min_weight"] == pytest.approx(0.1)
+    assert cfg["composite"]["weight_simplex"]["step"] == pytest.approx(0.1)
+    assert cfg["composite"]["weight_simplex"]["include_exact_equal"] is True
+    assert cfg["pillars"]["vulnerability"]["display_name"] == "Neighborhood Morphology and Green Buffering"
     assert cfg["spatial"]["utm_crs"] == "EPSG:32748"
     assert "no2" in cfg["excluded_layers"]
     assert set(cfg["pillars"].keys()) == {"hazard", "exposure", "vulnerability"}
@@ -274,3 +288,58 @@ def test_ensure_layers_raises_offline_when_cache_missing(tmp_path):
 
     with pytest.raises(FileNotFoundError, match="jrc_water.parquet"):
         ensure_ucvi_hydro_impervious_layers(tmp_path, cells, cfg, fetch_missing=False)
+
+
+def test_apply_strict_admin_clip_drops_other_and_retains_internal_anomalies(tmp_path):
+    cells = _synthetic_res8_grid()
+    _write_synthetic_layer_cache(tmp_path, cells)
+    cfg = load_ucvi_config(REPO_ROOT / "configs" / "ucvi.yaml")
+
+    # Put the first 7 cells inside Jakarta Pusat and the rest outside study area ("Kabupaten Cianjur")
+    in_polys = [Polygon([(lng, lat) for lat, lng in h3.cell_to_boundary(c)]) for c in cells[:7]]
+    out_polys = [Polygon([(lng, lat) for lat, lng in h3.cell_to_boundary(c)]) for c in cells[7:]]
+    admin_gdf = gpd.GeoDataFrame(
+        {
+            "clean_name": ["Jakarta Pusat", "Kabupaten Cianjur"],
+            "geometry": [
+                gpd.GeoSeries(in_polys, crs="EPSG:4326").union_all(),
+                gpd.GeoSeries(out_polys, crs="EPSG:4326").union_all(),
+            ],
+        },
+        crs="EPSG:4326",
+    )
+
+    df, qa = assemble_ucvi_features(tmp_path, cfg, ring_k=3, min_ring_cells=5, admin_gdf=admin_gdf)
+
+    assert qa["strict_admin_clip_applied"] is True
+    assert qa["modelled_cells_pre_clip"] == 12
+    assert qa["dropped_outside_study_area_cells"] == 5
+    assert qa["modelled_cells"] == 7
+    assert int((df.loc[df["is_modelled"], "municipality_group"] == "other").sum()) == 0
+    assert set(df.loc[df["is_modelled"], "municipality_group"].unique()) == {"dki_jakarta"}
+
+    # Confirm apply_strict_admin_clip retains internal coastal/low-building cells (never silently drops)
+    # and assemble_ucvi_features reports them accurately in qa['retained_coastal_or_low_building_anomaly_cells']
+    jrc_df = pd.read_parquet(tmp_path / "jrc_water.parquet")
+    bldg_df = pd.read_parquet(tmp_path / "buildings.parquet")
+    jrc_df.loc[cells[0], "jrc_water_occurrence"] = 0.85
+    bldg_df.loc[cells[1], "residential_building_count"] = 3
+    jrc_df.to_parquet(tmp_path / "jrc_water.parquet")
+    bldg_df.to_parquet(tmp_path / "buildings.parquet")
+
+    df_anom, qa_anom = assemble_ucvi_features(tmp_path, cfg, ring_k=3, min_ring_cells=5, admin_gdf=admin_gdf)
+    assert bool(df_anom.loc[cells[0], "is_modelled"]) is True
+    assert bool(df_anom.loc[cells[1], "is_modelled"]) is True
+    assert qa_anom["retained_coastal_or_low_building_anomaly_cells"] == 2
+    clipped = apply_strict_admin_clip(df_anom, admin_gdf)
+    assert bool(clipped.loc[cells[0], "is_modelled"]) is True
+
+    # Confirm strict_admin_clip=False bypasses clipping even when admin_gdf is provided
+    cfg_unclipped = {**cfg, "spatial": {**cfg["spatial"], "strict_admin_clip": False}}
+    df_unclipped, qa_unclipped = assemble_ucvi_features(
+        tmp_path, cfg_unclipped, ring_k=3, min_ring_cells=5, admin_gdf=admin_gdf
+    )
+    assert qa_unclipped["strict_admin_clip_applied"] is False
+    assert qa_unclipped["dropped_outside_study_area_cells"] == 0
+    assert qa_unclipped["modelled_cells"] == 12
+    assert int(df_unclipped["is_modelled"].sum()) == 12
