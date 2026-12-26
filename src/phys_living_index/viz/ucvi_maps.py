@@ -52,6 +52,8 @@ MUNI_DISPLAY: dict[str, str] = {
     "karawang": "Karawang",
 }
 
+STUDY_GROUPS = frozenset({"dki_jakarta", "tangerang", "bekasi", "depok", "bogor", "karawang"})
+
 # Okabe-Ito / ColorBrewer colorblind-safe palettes
 PERSISTENCE_COLORS: dict[str, str] = {
     "always_top10": "#b2182b",       # Deep crimson (37/37 no-regrets)
@@ -213,18 +215,34 @@ def _style_map_axis(ax: plt.Axes, bounds: tuple[float, float, float, float], pad
 # -----------------------------------------------------------------------------
 
 
+def _plot_dropped_tiles(ax: plt.Axes, hex_dropped: gpd.GeoDataFrame | None, *, zorder: int = 3) -> int:
+    """Renders dropped in-area cloud-gap/incomplete urban tiles as hatched slate ('Missing data — not safe')."""
+    if hex_dropped is None or hex_dropped.empty:
+        return 0
+    hex_dropped.plot(
+        ax=ax,
+        facecolor="#cfd6de",
+        edgecolor="#52606d",
+        hatch="////",
+        linewidth=0.22,
+        zorder=zorder,
+    )
+    return int(len(hex_dropped))
+
+
 def render_fig3_pillars_and_ucvi(
     hex_mod: gpd.GeoDataFrame,
     muni_groups: gpd.GeoDataFrame,
     out_path: Path,
     *,
+    hex_dropped: gpd.GeoDataFrame | None = None,
     dpi: int = DEFAULT_DPI,
 ) -> Path:
     """Renders 2x2 colorblind-safe map of H, E, V, and Composite UCVI across 7,719 clipped tiles."""
     _configure_matplotlib()
-    fig, axes = plt.subplots(2, 2, figsize=(11.5, 8.2), constrained_layout=False)
+    fig, axes = plt.subplots(2, 2, figsize=(11.5, 8.4), constrained_layout=False)
     try:
-        fig.subplots_adjust(left=0.02, right=0.90, top=0.92, bottom=0.04, wspace=0.06, hspace=0.12)
+        fig.subplots_adjust(left=0.02, right=0.90, top=0.90, bottom=0.07, wspace=0.06, hspace=0.12)
 
         panels = [
             ("ucvi_hazard", "(a) Environmental Hazard (H)"),
@@ -232,7 +250,6 @@ def render_fig3_pillars_and_ucvi(
             ("ucvi_vulnerability", "(c) Morphology & Green Buffering (V)"),
             ("ucvi_score", "(d) Composite UCVI (MPI+)"),
         ]
-        # Shared MPI+ scale anchored across the 2nd-98th percentile so all 4 panels compare directly
         all_vals = np.concatenate([hex_mod[c].dropna().to_numpy(dtype=float) for c, _ in panels])
         vmin = float(np.floor(np.percentile(all_vals, 2)))
         vmax = float(np.ceil(np.percentile(all_vals, 98)))
@@ -240,6 +257,7 @@ def render_fig3_pillars_and_ucvi(
         norm = mcolors.Normalize(vmin=vmin, vmax=vmax)
 
         bounds = tuple(muni_groups.total_bounds)
+        n_dropped = 0
 
         for idx, (ax, (col, title)) in enumerate(zip(axes.ravel(), panels, strict=True)):
             muni_groups.plot(ax=ax, facecolor="#eef0f3", edgecolor="#707882", linewidth=0.75, zorder=1)
@@ -252,6 +270,7 @@ def render_fig3_pillars_and_ucvi(
                 edgecolor="none",
                 zorder=2,
             )
+            n_dropped = _plot_dropped_tiles(ax, hex_dropped, zorder=3)
             muni_groups.boundary.plot(ax=ax, color="#2f353d", linewidth=0.75, zorder=4)
             _style_map_axis(ax, bounds)
             ax.set_title(title, pad=5)
@@ -261,17 +280,43 @@ def render_fig3_pillars_and_ucvi(
             if idx == 3:
                 _add_scale_bar(ax, length_km=20.0, loc=(0.04, 0.08))
 
-        cax = fig.add_axes([0.92, 0.16, 0.018, 0.66])
+        cax = fig.add_axes([0.92, 0.18, 0.018, 0.64])
         sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
         sm.set_array([])
         cbar = fig.colorbar(sm, cax=cax, extend="both")
         cbar.set_label("MPI+ Score (100 = Regional Mean; Higher = Worse)", fontsize=8.5, labelpad=8)
+
+        if n_dropped > 0:
+            gap_patch = mpatches.Patch(
+                facecolor="#cfd6de",
+                edgecolor="#52606d",
+                hatch="////",
+                lw=0.6,
+                label=f"Missing data — not safe (n={n_dropped:,} in-area tiles dropped, mainly dry-season coastal cloud gaps)",
+            )
+            fig.legend(
+                handles=[gap_patch],
+                loc="lower center",
+                bbox_to_anchor=(0.46, 0.012),
+                frameon=True,
+                facecolor="white",
+                edgecolor="#cccccc",
+                fontsize=7.6,
+            )
 
         fig.suptitle(
             f"Three Pillars and Composite Urban Climate Vulnerability Index (n = {len(hex_mod):,} Urban Tiles)",
             fontsize=11.0,
             fontweight="bold",
             y=0.975,
+        )
+        fig.text(
+            0.46,
+            0.935,
+            "First-stage physical screening only (excludes household adaptive capacity and land subsidence); hatched tiles mark missing satellite data.",
+            ha="center",
+            fontsize=8.0,
+            color="#4a515a",
         )
         out_path.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(out_path, dpi=dpi)
@@ -291,13 +336,14 @@ def render_fig4_typologies_and_persistence(
     muni_groups: gpd.GeoDataFrame,
     out_path: Path,
     *,
+    hex_dropped: gpd.GeoDataFrame | None = None,
     dpi: int = DEFAULT_DPI,
 ) -> Path:
     """Renders 37-weight priority persistence map, top-10% deterministic typologies, and municipal bar."""
     _configure_matplotlib()
-    fig = plt.figure(figsize=(12.6, 9.2))
-    gs_top = GridSpec(1, 2, figure=fig, left=0.03, right=0.97, top=0.92, bottom=0.45, wspace=0.06)
-    gs_bot = GridSpec(1, 1, figure=fig, left=0.17, right=0.97, top=0.31, bottom=0.07)
+    fig = plt.figure(figsize=(12.6, 9.4))
+    gs_top = GridSpec(1, 2, figure=fig, left=0.03, right=0.97, top=0.91, bottom=0.45, wspace=0.06)
+    gs_bot = GridSpec(1, 1, figure=fig, left=0.17, right=0.97, top=0.30, bottom=0.07)
 
     ax_pers = fig.add_subplot(gs_top[0, 0])
     ax_typ = fig.add_subplot(gs_top[0, 1])
@@ -318,6 +364,7 @@ def render_fig4_typologies_and_persistence(
         sub = hex_mod[hex_mod["pillar_priority_status"] == status]
         if not sub.empty:
             sub.plot(ax=ax_pers, color=PERSISTENCE_COLORS[status], linewidth=0.0, zorder=z)
+    n_drop_a = _plot_dropped_tiles(ax_pers, hex_dropped, zorder=6)
     muni_groups.boundary.plot(ax=ax_pers, color="#2f353d", linewidth=0.75, zorder=7)
     _style_map_axis(ax_pers, bounds)
     _add_north_arrow(ax_pers)
@@ -328,6 +375,16 @@ def render_fig4_typologies_and_persistence(
         mpatches.Patch(facecolor=PERSISTENCE_COLORS[k], edgecolor="#555555", lw=0.4, label=pers_labels[k])
         for k in ["always_top10", "mostly_top10", "priority_sensitive", "never_top10"]
     ]
+    if n_drop_a > 0:
+        handles_a.append(
+            mpatches.Patch(
+                facecolor="#cfd6de",
+                edgecolor="#52606d",
+                hatch="////",
+                lw=0.4,
+                label=f"Missing data — not safe (n={n_drop_a:,})",
+            )
+        )
     ax_pers.legend(
         handles=handles_a,
         loc="upper center",
@@ -337,7 +394,7 @@ def render_fig4_typologies_and_persistence(
         facecolor="white",
         framealpha=1.0,
         edgecolor="#cccccc",
-        fontsize=6.9,
+        fontsize=6.7,
     )
 
     # Panel (b): Deterministic Hotspot Typologies (Top 10% highlighted over muted study area)
@@ -359,6 +416,17 @@ def render_fig4_typologies_and_persistence(
             mpatches.Patch(facecolor=color, edgecolor="#555555", lw=0.4, label=f"{short_lbl} (n={int(cnt):,})")
         )
     handles_b.append(mpatches.Patch(facecolor="#e4e6ea", edgecolor="#888888", lw=0.4, label="Other 90% urban tiles"))
+    n_drop_b = _plot_dropped_tiles(ax_typ, hex_dropped, zorder=8)
+    if n_drop_b > 0:
+        handles_b.append(
+            mpatches.Patch(
+                facecolor="#cfd6de",
+                edgecolor="#52606d",
+                hatch="////",
+                lw=0.4,
+                label=f"Missing data — not safe (n={n_drop_b:,})",
+            )
+        )
     muni_groups.boundary.plot(ax=ax_typ, color="#2f353d", linewidth=0.75, zorder=9)
     _style_map_axis(ax_typ, bounds)
     ax_typ.set_title(f"(b) Deterministic Hotspot Profiles (Baseline Top 10%, n={len(top_hex):,})", pad=6)
@@ -371,7 +439,7 @@ def render_fig4_typologies_and_persistence(
         facecolor="white",
         framealpha=1.0,
         edgecolor="#cccccc",
-        fontsize=6.6,
+        fontsize=6.5,
     )
 
     # Panel (c): Compact Horizontal Stacked Bar of Priority Persistence by Municipality
@@ -426,8 +494,8 @@ def render_fig4_typologies_and_persistence(
     ax_bar.set_yticks(y_pos)
     ax_bar.set_yticklabels(bar_df["label"], fontsize=8.0)
     ax_bar.set_xlim(0, max_tot * 1.45)
-    ax_bar.set_xlabel("Number of Urban Tiles Entering Top 10% Under At Least One Interior Pillar Weight")
-    ax_bar.set_title("(c) Priority Stability Breakdown by Municipality", pad=5)
+    ax_bar.set_xlabel("Urban Tiles Entering Regional Top 10% Under >=1 Interior Pillar Weight (Excludes Never-Top-10% Tiles)")
+    ax_bar.set_title("(c) Regional Priority Stability Breakdown by Municipality (Tiles Ever Reaching Top 10%)", pad=5)
     ax_bar.grid(axis="x", linestyle="--", alpha=0.35, color="#888888")
     ax_bar.spines["top"].set_visible(False)
     ax_bar.spines["right"].set_visible(False)
@@ -517,9 +585,9 @@ def _draw_ternary_panel(
         cmap=cmap_name,
         vmin=lo,
         vmax=hi,
-        s=110,
+        s=112,
         edgecolors="#222222",
-        linewidths=0.6,
+        linewidths=0.85,
         zorder=4,
     )
     # Exact (1/3, 1/3, 1/3) baseline star
@@ -660,8 +728,17 @@ def render_fig5_weight_simplex_ternary(
         "37-Point Interior Weight Simplex (10%-80% per Dimension, Step 10%, Plus Exact Equal ★)",
         fontsize=11.0,
         fontweight="bold",
-        y=0.965,
+        y=0.972,
     )
+    if has_equity:
+        fig.text(
+            0.50,
+            0.935,
+            "Every tested weight combination keeps top-10% overlap moderate-to-high and both informal-settlement disparity gaps positive (all δ > 0).",
+            ha="center",
+            fontsize=8.1,
+            color="#4a515a",
+        )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=dpi)
     plt.close(fig)
@@ -682,12 +759,18 @@ def render_fig6_dki_flood_regimes(
     pergub90_geojson: str | Path,
     out_path: Path,
     *,
+    hex_dropped: gpd.GeoDataFrame | None = None,
     dpi: int = DEFAULT_DPI,
 ) -> Path:
     """Renders paired Mainland DKI Jakarta map contrasting GFD 250 m vs. BPBD 2021-2024 + Pergub 90."""
     _configure_matplotlib()
     dki_hex = hex_mod[hex_mod["admin_name"].isin(MAINLAND_DKI_NAMES)].copy()
     dki_adm = study_adm[study_adm["clean_name"].isin(MAINLAND_DKI_NAMES)].copy()
+    dki_dropped = (
+        hex_dropped[hex_dropped["admin_name"].isin(MAINLAND_DKI_NAMES)].copy()
+        if (hex_dropped is not None and not hex_dropped.empty and "admin_name" in hex_dropped.columns)
+        else None
+    )
 
     gfd_raw = pd.read_parquet(gfd_parquet)
     if gfd_raw.index.name != "h3_index" and "h3_index" in gfd_raw.columns:
@@ -706,8 +789,11 @@ def render_fig6_dki_flood_regimes(
     ev_col = "bpbd_event_count_max" if "bpbd_event_count_max" in bpbd_df.columns else "bpbd_event_count"
     dki_hex["bpbd_days"] = bpbd_df.get(ev_col, pd.Series(0.0, index=dki_hex.index)).fillna(0.0)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 6.4))
-    fig.subplots_adjust(left=0.02, right=0.98, top=0.87, bottom=0.14, wspace=0.06)
+    overlap_hex = dki_hex[dki_hex["gfd_flooded_any"] & dki_hex["bpbd_flood_any"]]
+    n_ov = int(len(overlap_hex))
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 6.6))
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.86, bottom=0.16, wspace=0.06)
     bounds = tuple(dki_adm.total_bounds)
 
     # Panel (a): GFD 250 m Satellite Flood Record
@@ -716,6 +802,7 @@ def render_fig6_dki_flood_regimes(
     gfd_pos = dki_hex[dki_hex["gfd_flooded_any"]]
     if not gfd_pos.empty:
         gfd_pos.plot(ax=ax1, color="#0072b2", edgecolor="#004c77", linewidth=0.25, zorder=3)
+    n_drop_dki = _plot_dropped_tiles(ax1, dki_dropped, zorder=4)
     p90_gdf.boundary.plot(ax=ax1, color="#1a1a1a", linewidth=0.55, alpha=0.85, zorder=5)
     dki_adm.boundary.plot(ax=ax1, color="#4a515a", linewidth=0.9, linestyle="--", zorder=6)
     _style_map_axis(ax1, bounds, pad_frac=0.05)
@@ -726,12 +813,23 @@ def render_fig6_dki_flood_regimes(
         pad=6,
         fontsize=9.0,
     )
+    handles_1 = [
+        mpatches.Patch(facecolor="#0072b2", edgecolor="#004c77", lw=0.4, label=f"GFD Flooded Tile (n={len(gfd_pos)})"),
+        mpatches.Patch(facecolor="#e4e6ea", edgecolor="#aaaaaa", lw=0.4, label="No GFD Flood Observed"),
+        mpatches.Patch(facecolor="none", edgecolor="#1a1a1a", lw=1.0, label="Pergub 90 Settlement Boundary"),
+    ]
+    if n_drop_dki > 0:
+        handles_1.append(
+            mpatches.Patch(
+                facecolor="#cfd6de",
+                edgecolor="#52606d",
+                hatch="////",
+                lw=0.4,
+                label=f"Missing LST — not safe (n={n_drop_dki})",
+            )
+        )
     ax1.legend(
-        handles=[
-            mpatches.Patch(facecolor="#0072b2", edgecolor="#004c77", lw=0.4, label=f"GFD Flooded Tile (n={len(gfd_pos)})"),
-            mpatches.Patch(facecolor="#e4e6ea", edgecolor="#aaaaaa", lw=0.4, label="No GFD Flood Observed"),
-            mpatches.Patch(facecolor="none", edgecolor="#1a1a1a", lw=1.0, label="Pergub 90 Settlement Boundary"),
-        ],
+        handles=handles_1,
         loc="upper center",
         bbox_to_anchor=(0.5, -0.02),
         ncol=2,
@@ -739,7 +837,7 @@ def render_fig6_dki_flood_regimes(
         facecolor="white",
         framealpha=1.0,
         edgecolor="#cccccc",
-        fontsize=7.2,
+        fontsize=7.0,
     )
 
     # Panel (b): BPBD DKI Municipal Flood Logs (Occasional 1-4 days vs. Chronic >=5 days)
@@ -753,6 +851,19 @@ def render_fig6_dki_flood_regimes(
         occ_fl.plot(ax=ax2, color="#56b4e9", edgecolor="#2b7ea8", linewidth=0.2, zorder=3)
     if not chr_fl.empty:
         chr_fl.plot(ax=ax2, color="#d55e00", edgecolor="#8c3b00", linewidth=0.35, zorder=4)
+    _plot_dropped_tiles(ax2, dki_dropped, zorder=4)
+    if n_ov > 0:
+        ov_pts = overlap_hex.geometry.centroid
+        ax2.scatter(
+            ov_pts.x,
+            ov_pts.y,
+            marker="D",
+            s=28,
+            facecolor="#f0e442",
+            edgecolor="#111111",
+            linewidths=0.75,
+            zorder=7,
+        )
     p90_gdf.boundary.plot(ax=ax2, color="#1a1a1a", linewidth=0.55, alpha=0.85, zorder=5)
     dki_adm.boundary.plot(ax=ax2, color="#4a515a", linewidth=0.9, linestyle="--", zorder=6)
     _style_map_axis(ax2, bounds, pad_frac=0.05)
@@ -761,13 +872,52 @@ def render_fig6_dki_flood_regimes(
         pad=6,
         fontsize=9.0,
     )
+    # Prominent coastal polder warning box over open bay whitespace (upper-left)
+    ax2.text(
+        0.03,
+        0.97,
+        "Pumped polder zone (North Jakarta):\nlow routine floods ≠ safe from\nsubsidence or sea-wall/levee risk",
+        transform=ax2.transAxes,
+        va="top",
+        ha="left",
+        fontsize=6.6,
+        fontweight="bold",
+        color="#663c00",
+        bbox={"boxstyle": "round,pad=0.32", "fc": "#fff8e1", "ec": "#b26a00", "lw": 0.9, "alpha": 0.96},
+        zorder=10,
+    )
+    handles_2 = [
+        mpatches.Patch(facecolor="#d55e00", edgecolor="#8c3b00", lw=0.4, label=f"Chronic >=5 Flood-Days (n={len(chr_fl)})"),
+        mpatches.Patch(facecolor="#56b4e9", edgecolor="#2b7ea8", lw=0.4, label=f"Occasional 1-4 Days (n={len(occ_fl)})"),
+        mpatches.Patch(facecolor="#e4e6ea", edgecolor="#aaaaaa", lw=0.4, label="Not Flooded in BPBD Logs"),
+        mpatches.Patch(facecolor="none", edgecolor="#1a1a1a", lw=1.0, label="Pergub 90 Settlement Boundary"),
+    ]
+    if n_ov > 0:
+        handles_2.append(
+            plt.Line2D(
+                [0],
+                [0],
+                marker="D",
+                color="none",
+                markerfacecolor="#f0e442",
+                markeredgecolor="#111111",
+                markeredgewidth=0.75,
+                markersize=5.5,
+                label=f"GFD ∩ BPBD Overlap (n={n_ov})",
+            )
+        )
+    if n_drop_dki > 0:
+        handles_2.append(
+            mpatches.Patch(
+                facecolor="#cfd6de",
+                edgecolor="#52606d",
+                hatch="////",
+                lw=0.4,
+                label=f"Missing LST — not safe (n={n_drop_dki})",
+            )
+        )
     ax2.legend(
-        handles=[
-            mpatches.Patch(facecolor="#d55e00", edgecolor="#8c3b00", lw=0.4, label=f"Chronic >=5 Flood-Days (n={len(chr_fl)})"),
-            mpatches.Patch(facecolor="#56b4e9", edgecolor="#2b7ea8", lw=0.4, label=f"Occasional 1-4 Days (n={len(occ_fl)})"),
-            mpatches.Patch(facecolor="#e4e6ea", edgecolor="#aaaaaa", lw=0.4, label="Not Flooded in BPBD Logs"),
-            mpatches.Patch(facecolor="none", edgecolor="#1a1a1a", lw=1.0, label="Pergub 90 Settlement Boundary"),
-        ],
+        handles=handles_2,
         loc="upper center",
         bbox_to_anchor=(0.5, -0.02),
         ncol=2,
@@ -775,7 +925,7 @@ def render_fig6_dki_flood_regimes(
         facecolor="white",
         framealpha=1.0,
         edgecolor="#cccccc",
-        fontsize=7.2,
+        fontsize=6.9,
     )
 
     # Crisp Kota labels on both panels
@@ -844,15 +994,29 @@ def generate_all_ucvi_maps(
     if df.index.name != "h3_index" and "h3_index" in df.columns:
         df = df.set_index("h3_index")
     mod = df[df["is_modelled"].fillna(False).astype(bool)].copy()
-
     hex_mod = _build_hex_gdf(mod, crs=UTM_CRS)
+
+    hex_dropped: gpd.GeoDataFrame | None = None
+    if "is_urban_built_up" in df.columns and "municipality_group" in df.columns:
+        dropped_df = df[
+            df["is_urban_built_up"].fillna(False).astype(bool)
+            & (~df["is_modelled"].fillna(False).astype(bool))
+            & df["municipality_group"].isin(STUDY_GROUPS)
+        ].copy()
+        if not dropped_df.empty:
+            hex_dropped = _build_hex_gdf(dropped_df, crs=UTM_CRS)
+
     study_adm, muni_groups = _load_study_admin(admin_geojson, crs=UTM_CRS)
 
     outputs: dict[str, str] = {}
-    outputs["fig3"] = str(render_fig3_pillars_and_ucvi(hex_mod, muni_groups, out_dir / "fig3_pillars_and_ucvi.png", dpi=dpi))
+    outputs["fig3"] = str(
+        render_fig3_pillars_and_ucvi(
+            hex_mod, muni_groups, out_dir / "fig3_pillars_and_ucvi.png", hex_dropped=hex_dropped, dpi=dpi
+        )
+    )
     outputs["fig4"] = str(
         render_fig4_typologies_and_persistence(
-            hex_mod, muni_groups, out_dir / "fig4_typologies_and_persistence.png", dpi=dpi
+            hex_mod, muni_groups, out_dir / "fig4_typologies_and_persistence.png", hex_dropped=hex_dropped, dpi=dpi
         )
     )
     outputs["fig5"] = str(
@@ -875,6 +1039,7 @@ def generate_all_ucvi_maps(
                 bpbd_parquet,
                 pergub90_geojson,
                 out_dir / "fig6_dki_flood_regimes.png",
+                hex_dropped=hex_dropped,
                 dpi=dpi,
             )
         )

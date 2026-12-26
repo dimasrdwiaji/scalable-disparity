@@ -32,6 +32,16 @@ from .justice import (
     compute_hexagonal_inequality,
     run_climate_justice_audit,
 )
+from .review_diagnostics import (
+    ADMIN_DISPLAY_MAP,
+    compute_collinearity_and_beyond_density_audit,
+    compute_effective_weights_and_tier_restd_check,
+    compute_missing_lst_attrition_audit,
+    compute_urban_matched_and_overlap_equity_audit,
+    compute_within_municipality_rankings,
+    run_review_diagnostics_pipeline,
+    standardize_admin_display,
+)
 from .spatial_lags import (
     SpatialBlockFold,
     assert_no_raw_coordinates,
@@ -52,6 +62,7 @@ from .validation import (
 )
 
 __all__ = [
+    "ADMIN_DISPLAY_MAP",
     "LOO_INTERPRETATION_TAG",
     "SpatialBlockFold",
     "aggregate_bpbd_flood_to_h3",
@@ -67,13 +78,18 @@ __all__ = [
     "build_h3_k1_edge_index",
     "build_spatial_lag_features",
     "compute_cliffs_delta",
+    "compute_collinearity_and_beyond_density_audit",
     "compute_dist_coast_km",
+    "compute_effective_weights_and_tier_restd_check",
     "compute_hexagonal_inequality",
     "compute_leave_one_out_influence",
+    "compute_missing_lst_attrition_audit",
     "compute_mpi_plus",
     "compute_pillar_overlap_summary",
     "compute_simplex_priority_persistence",
     "compute_ucvi_composite",
+    "compute_urban_matched_and_overlap_equity_audit",
+    "compute_within_municipality_rankings",
     "ensure_ucvi_hydro_impervious_layers",
     "fetch_bpbd_dki_flood_geojson",
     "generate_interior_simplex_weights",
@@ -86,6 +102,8 @@ __all__ = [
     "run_composite_sensitivity",
     "run_diagnostics_pipeline",
     "run_flood_validation_pipeline",
+    "run_review_diagnostics_pipeline",
+    "standardize_admin_display",
     "summarize_by_municipality",
     "summarize_spatial_block_cv",
     "validate_flood_hazard",

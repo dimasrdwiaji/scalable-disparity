@@ -1,6 +1,6 @@
 \begin{table}[htbp]
 \centering
-\caption{UCVI robustness across alternative aggregation rules, leave-one-out omission checks, and the 37-point interior weight grid.}
+\caption{UCVI robustness across alternative aggregation rules, tier re-standardization, missing-data imputation, leave-one-out omission checks, and the 37-point interior weight grid.}
 \label{tab:ucvi_sensitivity}
 \scriptsize
 \renewcommand{\arraystretch}{1.08}
@@ -12,6 +12,10 @@ Alternative Rule & Winsorized min-max + $\text{MPI}^+$ & 0.9819 & 0.6986 & Compo
 Alternative Rule & Simple arithmetic mean & 0.9997 & 0.9770 & Composite formula check \\
 Alternative Rule & Geometric mean (1-100 ranks) & 0.9869 & 0.8080 & Composite formula check \\
 Alternative Rule & Risk-averse ordered average (60/30/10) & 0.9909 & 0.8058 & Composite formula check \\
+Alternative Rule & 3-tier nested arithmetic mean (no $\text{MPI}^+$ penalty) & 0.9986 & 0.9015 & 40 top-10\% tiles swapped \\
+Tier Re-std. & Re-standardized sub-domain \& pillar $\text{MPI}^+$ (SD=10) & 0.9955 & 0.8535 & 61 swaps; always 37/37: 215 \\
+Indicator Swap & Swap mean river height for lowest river height (p10) & 0.9989 & 0.9109 & 36 top-10\% tiles swapped \\
+Missing-Data Check & k=6 spatial imputation of 424 dropped tiles & 1.0000 & 0.9909 & 50/424 (11.8\%) enter top-10\%; DKI delta=0.312 \\
 Leave-One-Out (Pillar) & Drop Morphology \& Green Buffering (V) & 0.9531 & 0.5317 & Med. shift 466 ranks (6.0 pct pts) \\
 Leave-One-Out (Pillar) & Drop Environmental Hazard (H) & 0.9755 & 0.5707 & Med. shift 308 ranks (4.0 pct pts) \\
 Leave-One-Out (Pillar) & Drop Residential Exposure (E) & 0.9400 & 0.6426 & Med. shift 482 ranks (6.2 pct pts) \\
@@ -27,5 +31,5 @@ Leave-One-Out (Top Ind.) & Drop Roof spacing (tightest quartile) & 0.9878 & 0.74
 \bottomrule
 \end{tabular}
 \vspace{3pt}
-\par\noindent\raggedright\scriptsize\textit{Note:} Leave-one-out checks measure index formula sensitivity, not statistical significance or physical causation. The 37-point interior weight grid evaluates every valid weight triple from 10\% to 80\% in 10\% steps (no zeros) plus the exact equal baseline (1/3, 1/3, 1/3). Full 12-indicator LOO and 37-row simplex tables are archived in the companion CSV/JSON files.
+\par\noindent\raggedright\scriptsize\textit{Note:} Leave-one-out checks measure index formula sensitivity, not statistical significance or physical causation. Top-10\% Jaccard is the overlap share (shared top-10\% tiles divided by the combined union of both top-10\% sets; 1.00 = identical lists). Note that the top-level $\text{MPI}^+$ penalty behaves nearly identically to a simple arithmetic mean of the three pillars (9/772 swaps); it is therefore framed as weakly non-compensatory rather than strongly penalizing single-pillar spikes. The 37-point interior weight grid evaluates every valid weight triple from 10\% to 80\% in 10\% steps (no zeros) plus the exact equal baseline (1/3, 1/3, 1/3).
 \end{table}

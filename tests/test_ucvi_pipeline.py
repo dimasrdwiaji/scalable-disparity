@@ -216,8 +216,8 @@ def test_run_ucvi_pipeline_end_to_end_tables_and_maps(tmp_path):
         sdf = pd.read_csv(out["artifacts"][csv_key])
         assert len(sdf) == 37
 
-    # Verify Tables 2-7 (both CSV & LaTeX .tex) + plain-English / ADR 0007 rules
-    assert set(out["tables"].keys()) == {"table2", "table3", "table4", "table5", "table6", "table7"}
+    # Verify Tables 2-8 (both CSV & LaTeX .tex) + plain-English / ADR 0007 rules
+    assert set(out["tables"].keys()) == {"table2", "table3", "table4", "table5", "table6", "table7", "table8"}
     raw_code_tokens = ("hand_mean_m", "hand_p10_m", "wc_impervious_share", "res_nn_p25", "dlst_local_ring_k5")
     for t_key, t_info in out["tables"].items():
         csv_p = Path(t_info["csv"])
@@ -245,8 +245,26 @@ def test_run_ucvi_pipeline_end_to_end_tables_and_maps(tmp_path):
     assert r"\textasciicircum" not in t3_txt
 
     t5_csv = pd.read_csv(out["tables"]["table5"]["csv"])
-    bpbd_rows = t5_csv[t5_csv["Benchmark & Regime"].str.contains("BPBD|DKI Coastal|DKI Inland", regex=True)]
-    assert (bpbd_rows["Spearman rho"].astype(str) != "--").all()
+    expected_t5_cols = [
+        "Benchmark & Regime",
+        "Tiles (Flooded)",
+        "Flood & Runoff",
+        "Mean River Ht.",
+        "Low River Ht. (p10)",
+        "Impervious %",
+        "Bldg. Density",
+        "Composite UCVI",
+    ]
+    assert list(t5_csv.columns) == expected_t5_cols
+    assert "Predictor Tested" not in t5_csv.columns
+    bpbd_rows = t5_csv[t5_csv["Benchmark & Regime"].str.contains("BPBD", regex=False)]
+    assert len(bpbd_rows) == 4
+    assert (bpbd_rows["Flood & Runoff"].astype(str) != "--").all()
+    assert (bpbd_rows["Composite UCVI"].astype(str) != "--").all()
+
+    t8_txt = Path(out["tables"]["table8"]["tex"]).read_text(encoding="utf-8")
+    assert "Effective Wt." in t8_txt
+    assert "Local APBD Priorities" in t8_txt
 
     t7_txt = Path(out["tables"]["table7"]["tex"]).read_text(encoding="utf-8")
     assert "42-tile study clip" in t7_txt

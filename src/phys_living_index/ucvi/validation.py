@@ -444,29 +444,42 @@ def load_or_build_bpbd_flood(
 # -----------------------------------------------------------------------------
 
 
+def _hanley_mcneil_ci(auc: float, n_pos: int, n_neg: int, z: float = 1.959964) -> tuple[float, float] | None:
+    """Hanley-McNeil (1982) approximate 95% confidence interval for ROC-AUC."""
+    if n_pos <= 0 or n_neg <= 0 or not np.isfinite(auc):
+        return None
+    q1 = auc / (2.0 - auc)
+    q2 = (2.0 * auc * auc) / (1.0 + auc)
+    var = (
+        auc * (1.0 - auc)
+        + (n_pos - 1) * (q1 - auc * auc)
+        + (n_neg - 1) * (q2 - auc * auc)
+    ) / (n_pos * n_neg)
+    se = float(np.sqrt(max(var, 0.0)))
+    lo = float(np.clip(auc - z * se, 0.0, 1.0))
+    hi = float(np.clip(auc + z * se, 0.0, 1.0))
+    return (round(lo, 4), round(hi, 4))
+
+
 def _calibrated_oof_probabilities(
-    score: np.ndarray,
+    scores: np.ndarray,
     y_bin: np.ndarray,
     *,
     n_splits: int = 5,
     seed: int = 42,
+    clamp_negative_slope: bool = True,
 ) -> np.ndarray:
-    """
-    Monotonic out-of-fold Platt/logistic calibration of a 1D risk score onto `[0, 1]`
-    probabilities for honest Brier Score evaluation without in-sample optimism.
-    """
+    """Out-of-fold 1D Platt-logistic calibration (optionally clamping negative slopes to base rate)."""
     n_pos = int(np.sum(y_bin == 1))
-    n_neg = int(np.sum(y_bin == 0))
-    if n_pos == 0 or n_neg == 0 or np.nanstd(score) == 0.0:
-        return np.full(len(y_bin), float(np.mean(y_bin)), dtype=np.float64)
-
-    # Standardize score for numerical stability
-    z = (score - np.mean(score)) / (np.std(score) + 1e-12)
+    n_neg = int(len(y_bin) - n_pos)
+    base = float(np.mean(y_bin))
     k = min(n_splits, n_pos, n_neg)
-    if k < 2:
-        # Tiny synthetic fold fallback: rescale score to [0, 1]
-        s_min, s_max = float(np.min(score)), float(np.max(score))
-        return np.clip((score - s_min) / (s_max - s_min + 1e-12), 0.0, 1.0)
+    if k < 2 or np.nanstd(scores) == 0.0:
+        return np.full(len(y_bin), base, dtype=np.float64)
+
+    mu = float(np.mean(scores))
+    sd = float(np.std(scores))
+    z = (scores - mu) / sd
 
     skf = StratifiedKFold(n_splits=k, shuffle=True, random_state=seed)
     probs = np.empty(len(y_bin), dtype=np.float64)
@@ -474,8 +487,7 @@ def _calibrated_oof_probabilities(
     for tr, va in skf.split(X, y_bin):
         clf = LogisticRegression(solver="lbfgs", C=1.0)
         clf.fit(X[tr], y_bin[tr])
-        # Enforce non-negative risk orientation: if flipped on tiny/noisy fold, use base rate
-        if float(clf.coef_[0, 0]) < 0.0:
+        if clamp_negative_slope and float(clf.coef_[0, 0]) < 0.0:
             probs[va] = float(np.mean(y_bin[tr]))
         else:
             probs[va] = clf.predict_proba(X[va])[:, 1]
@@ -520,10 +532,18 @@ def _evaluate_predictor_against_target(
 
     pr_auc = float(average_precision_score(y_bin, s))
     roc_auc = float(roc_auc_score(y_bin, s))
-    probs = _calibrated_oof_probabilities(s, y_bin, seed=seed)
+    n_neg = int(n - n_pos)
+    auc_ci = _hanley_mcneil_ci(roc_auc, n_pos, n_neg)
+    mw_u_stat, mw_p_val = mannwhitneyu(s[y_bin == 1], s[y_bin == 0], alternative="two-sided")
+
+    probs = _calibrated_oof_probabilities(s, y_bin, seed=seed, clamp_negative_slope=True)
     brier = float(brier_score_loss(y_bin, probs))
     brier_clim = float(base_rate * (1.0 - base_rate))
     bss = float(1.0 - brier / brier_clim) if brier_clim > 0.0 else 0.0
+
+    probs_raw = _calibrated_oof_probabilities(s, y_bin, seed=seed, clamp_negative_slope=False)
+    brier_raw = float(brier_score_loss(y_bin, probs_raw))
+    bss_raw = float(1.0 - brier_raw / brier_clim) if brier_clim > 0.0 else 0.0
 
     rho_frac, p_frac = None, None
     if y_frac is not None:
@@ -555,9 +575,14 @@ def _evaluate_predictor_against_target(
         "pr_auc": round(pr_auc, 4),
         "pr_auc_lift": round(pr_auc / base_rate, 4) if base_rate > 0.0 else None,
         "roc_auc": round(roc_auc, 4),
+        "roc_auc_ci95_low": auc_ci[0] if auc_ci is not None else None,
+        "roc_auc_ci95_high": auc_ci[1] if auc_ci is not None else None,
+        "mw_u": round(float(mw_u_stat), 1),
+        "mw_p": float(mw_p_val),
         "brier_score": round(brier, 4),
         "brier_climatology": round(brier_clim, 4),
         "brier_skill_score": round(bss, 4),
+        "brier_skill_score_unclamped": round(bss_raw, 4),
         "spearman_rho_frac": rho_frac,
         "spearman_p_frac": p_frac,
         "spearman_rho_events": rho_ev,
@@ -763,7 +788,17 @@ def validate_flood_hazard(
             muni_specs = [
                 (c, p)
                 for c, p in specs
-                if c in {resolved_composite, "hand_mean_m", "hand_p10_m", "hand_share_lt2m", "lecz_share_lt5m", "jrc_water_occurrence"}
+                if c in {
+                    resolved_composite,
+                    "hand_mean_m",
+                    "hand_p10_m",
+                    "hand_share_lt2m",
+                    "lecz_share_lt5m",
+                    "jrc_water_occurrence",
+                    "wc_impervious_share",
+                    "res_building_density_km2",
+                    "ucvi_score",
+                }
             ]
             for grp, sub_df in df.groupby("municipality_group", sort=True):
                 sub_gfd = gfd_aligned.reindex(sub_df.index)
@@ -845,11 +880,12 @@ def validate_flood_hazard(
         ):
             t_metrics: dict[str, Any] = {}
             for col, pol in specs:
+                # Pass None for continuous targets so un-thresholded all-BPBD rho is NOT copied into tier rows
                 t_metrics[col] = _evaluate_predictor_against_target(
                     df_dki[col],
                     y_tier,
-                    bpbd_dki["bpbd_flood_share"] if "bpbd_flood_share" in bpbd_dki.columns else None,
-                    bpbd_dki["bpbd_event_count"] if "bpbd_event_count" in bpbd_dki.columns else None,
+                    None,
+                    None,
                     polarity=pol,
                     seed=seed,
                 )

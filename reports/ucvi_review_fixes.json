@@ -1,0 +1,833 @@
+{
+  "adr": "0007-review-fixes",
+  "missing_lst_attrition": {
+    "in_area_urban_cells": 8143,
+    "kept_modelled_cells": 7719,
+    "dropped_in_area_cells": 424,
+    "dropped_missing_lst_cells": 406,
+    "profile_kept_all": {
+      "cells": 7719,
+      "median_elev_m": 32.75,
+      "lecz_nonzero_pct": 21.41,
+      "lecz_median": 0.0,
+      "jrc_nonzero_pct": 51.11,
+      "median_ndvi": 0.395,
+      "gfd_flood_pct": 15.96,
+      "dki_pergub90_n": 797,
+      "dki_pergub90_pct": 46.17
+    },
+    "profile_dropped_all": {
+      "cells": 424,
+      "median_elev_m": 12.02,
+      "lecz_nonzero_pct": 39.62,
+      "lecz_median": 0.0,
+      "jrc_nonzero_pct": 70.05,
+      "median_ndvi": 0.339,
+      "gfd_flood_pct": 24.29,
+      "dki_pergub90_n": 63,
+      "dki_pergub90_pct": 57.14
+    },
+    "profile_kept_dki": {
+      "cells": 797,
+      "median_elev_m": 12.57,
+      "lecz_nonzero_pct": 48.06,
+      "lecz_median": 0.0,
+      "jrc_nonzero_pct": 52.32,
+      "median_ndvi": 0.206,
+      "gfd_flood_pct": 7.28,
+      "dki_pergub90_n": 797,
+      "dki_pergub90_pct": 46.17
+    },
+    "profile_dropped_dki": {
+      "cells": 63,
+      "median_elev_m": 4.8,
+      "lecz_nonzero_pct": 98.41,
+      "lecz_median": 0.58,
+      "jrc_nonzero_pct": 77.78,
+      "median_ndvi": 0.149,
+      "gfd_flood_pct": 11.11,
+      "dki_pergub90_n": 63,
+      "dki_pergub90_pct": 57.14
+    },
+    "by_admin_name": [
+      {
+        "admin_name": "Jakarta Utara",
+        "display_name": "Jakarta Utara",
+        "municipality_group": "dki_jakarta",
+        "urban_cells": 190,
+        "dropped_cells": 36,
+        "dropped_pct": 18.95,
+        "missing_lst_cells": 33,
+        "missing_lst_pct": 17.37,
+        "missing_dlst_cells": 33
+      },
+      {
+        "admin_name": "Jakarta Barat",
+        "display_name": "Jakarta Barat",
+        "municipality_group": "dki_jakarta",
+        "urban_cells": 167,
+        "dropped_cells": 26,
+        "dropped_pct": 15.57,
+        "missing_lst_cells": 26,
+        "missing_lst_pct": 15.57,
+        "missing_dlst_cells": 26
+      },
+      {
+        "admin_name": "Tangerang",
+        "display_name": "Kota Tangerang",
+        "municipality_group": "tangerang",
+        "urban_cells": 229,
+        "dropped_cells": 27,
+        "dropped_pct": 11.79,
+        "missing_lst_cells": 27,
+        "missing_lst_pct": 11.79,
+        "missing_dlst_cells": 27
+      },
+      {
+        "admin_name": "Kabupaten Tangerang",
+        "display_name": "Kabupaten Tangerang",
+        "municipality_group": "tangerang",
+        "urban_cells": 1262,
+        "dropped_cells": 146,
+        "dropped_pct": 11.57,
+        "missing_lst_cells": 145,
+        "missing_lst_pct": 11.49,
+        "missing_dlst_cells": 145
+      },
+      {
+        "admin_name": "South Tangerang City",
+        "display_name": "Kota Tangerang Selatan",
+        "municipality_group": "tangerang",
+        "urban_cells": 217,
+        "dropped_cells": 20,
+        "dropped_pct": 9.22,
+        "missing_lst_cells": 20,
+        "missing_lst_pct": 9.22,
+        "missing_dlst_cells": 20
+      },
+      {
+        "admin_name": "Kabupaten Karawang",
+        "display_name": "Kabupaten Karawang",
+        "municipality_group": "karawang",
+        "urban_cells": 1438,
+        "dropped_cells": 98,
+        "dropped_pct": 6.82,
+        "missing_lst_cells": 89,
+        "missing_lst_pct": 6.19,
+        "missing_dlst_cells": 92
+      },
+      {
+        "admin_name": "Kabupaten Bekasi",
+        "display_name": "Kabupaten Bekasi",
+        "municipality_group": "bekasi",
+        "urban_cells": 1274,
+        "dropped_cells": 50,
+        "dropped_pct": 3.92,
+        "missing_lst_cells": 47,
+        "missing_lst_pct": 3.69,
+        "missing_dlst_cells": 47
+      },
+      {
+        "admin_name": "Jakarta Pusat",
+        "display_name": "Jakarta Pusat",
+        "municipality_group": "dki_jakarta",
+        "urban_cells": 64,
+        "dropped_cells": 1,
+        "dropped_pct": 1.56,
+        "missing_lst_cells": 1,
+        "missing_lst_pct": 1.56,
+        "missing_dlst_cells": 1
+      },
+      {
+        "admin_name": "Kota Bekasi",
+        "display_name": "Kota Bekasi",
+        "municipality_group": "bekasi",
+        "urban_cells": 287,
+        "dropped_cells": 3,
+        "dropped_pct": 1.05,
+        "missing_lst_cells": 3,
+        "missing_lst_pct": 1.05,
+        "missing_dlst_cells": 3
+      },
+      {
+        "admin_name": "Kabupaten Bogor",
+        "display_name": "Kabupaten Bogor",
+        "municipality_group": "bogor",
+        "urban_cells": 2152,
+        "dropped_cells": 17,
+        "dropped_pct": 0.79,
+        "missing_lst_cells": 15,
+        "missing_lst_pct": 0.7,
+        "missing_dlst_cells": 15
+      },
+      {
+        "admin_name": "Jakarta Selatan",
+        "display_name": "Jakarta Selatan",
+        "municipality_group": "dki_jakarta",
+        "urban_cells": 196,
+        "dropped_cells": 0,
+        "dropped_pct": 0.0,
+        "missing_lst_cells": 0,
+        "missing_lst_pct": 0.0,
+        "missing_dlst_cells": 0
+      },
+      {
+        "admin_name": "Jakarta Timur",
+        "display_name": "Jakarta Timur",
+        "municipality_group": "dki_jakarta",
+        "urban_cells": 243,
+        "dropped_cells": 0,
+        "dropped_pct": 0.0,
+        "missing_lst_cells": 0,
+        "missing_lst_pct": 0.0,
+        "missing_dlst_cells": 0
+      },
+      {
+        "admin_name": "Kota Bogor",
+        "display_name": "Kota Bogor",
+        "municipality_group": "bogor",
+        "urban_cells": 149,
+        "dropped_cells": 0,
+        "dropped_pct": 0.0,
+        "missing_lst_cells": 0,
+        "missing_lst_pct": 0.0,
+        "missing_dlst_cells": 0
+      },
+      {
+        "admin_name": "Kota Depok",
+        "display_name": "Kota Depok",
+        "municipality_group": "depok",
+        "urban_cells": 275,
+        "dropped_cells": 0,
+        "dropped_pct": 0.0,
+        "missing_lst_cells": 0,
+        "missing_lst_pct": 0.0,
+        "missing_dlst_cells": 0
+      }
+    ],
+    "knn_imputation_sensitivity": {
+      "method": "k=6 nearest modelled H3 cell median imputation",
+      "imputed_total_cells": 8143,
+      "spearman_rho_on_original_7719": 1.0,
+      "top10_jaccard_on_original_7719": 0.9909,
+      "dropped_cells_entering_top10": 50,
+      "dropped_cells_entering_top10_pct": 11.79,
+      "dki_pergub90_cliffs_delta_imputed": 0.3118
+    }
+  },
+  "collinearity_and_beyond_density": {
+    "vif_table": [
+      {
+        "indicator": "wc_impervious_share",
+        "vif": 9.71
+      },
+      {
+        "indicator": "res_building_density_km2",
+        "vif": 6.0
+      },
+      {
+        "indicator": "lst_k",
+        "vif": 4.68
+      },
+      {
+        "indicator": "ndvi",
+        "vif": 4.3
+      },
+      {
+        "indicator": "pm25",
+        "vif": 2.64
+      },
+      {
+        "indicator": "res_nn_p25",
+        "vif": 2.41
+      },
+      {
+        "indicator": "smod_code",
+        "vif": 2.27
+      },
+      {
+        "indicator": "hand_mean_m",
+        "vif": 2.06
+      },
+      {
+        "indicator": "dlst_local_ring_k5",
+        "vif": 1.99
+      },
+      {
+        "indicator": "lecz_share_lt5m",
+        "vif": 1.86
+      },
+      {
+        "indicator": "jrc_water_occurrence",
+        "vif": 1.48
+      },
+      {
+        "indicator": "res_share_lt50",
+        "vif": 1.4
+      }
+    ],
+    "pca_explained_variance_ratio": [
+      0.3976,
+      0.1871,
+      0.1005,
+      0.0888,
+      0.0552,
+      0.0468
+    ],
+    "pca_cumulative_variance_ratio": [
+      0.3976,
+      0.5847,
+      0.6852,
+      0.7741,
+      0.8293,
+      0.8761
+    ],
+    "pca_effective_rank": 6.65,
+    "high_collinearity_pairs_abs_ge_055": [
+      {
+        "pair": "wc_impervious_share__vs__res_building_density_km2",
+        "spearman_rho": 0.8623
+      },
+      {
+        "pair": "lst_k__vs__wc_impervious_share",
+        "spearman_rho": 0.792
+      },
+      {
+        "pair": "wc_impervious_share__vs__ndvi",
+        "spearman_rho": 0.7406
+      },
+      {
+        "pair": "lst_k__vs__ndvi",
+        "spearman_rho": 0.7134
+      },
+      {
+        "pair": "wc_impervious_share__vs__smod_code",
+        "spearman_rho": 0.6997
+      },
+      {
+        "pair": "wc_impervious_share__vs__pm25",
+        "spearman_rho": 0.6668
+      },
+      {
+        "pair": "lst_k__vs__res_building_density_km2",
+        "spearman_rho": 0.6491
+      },
+      {
+        "pair": "res_building_density_km2__vs__smod_code",
+        "spearman_rho": 0.6181
+      },
+      {
+        "pair": "res_building_density_km2__vs__res_nn_p25",
+        "spearman_rho": 0.6098
+      },
+      {
+        "pair": "lst_k__vs__pm25",
+        "spearman_rho": 0.6048
+      },
+      {
+        "pair": "pm25__vs__smod_code",
+        "spearman_rho": 0.5991
+      },
+      {
+        "pair": "hand_mean_m__vs__lecz_share_lt5m",
+        "spearman_rho": 0.5943
+      },
+      {
+        "pair": "lst_k__vs__smod_code",
+        "spearman_rho": 0.583
+      },
+      {
+        "pair": "res_building_density_km2__vs__ndvi",
+        "spearman_rho": 0.5666
+      },
+      {
+        "pair": "lst_k__vs__dlst_local_ring_k5",
+        "spearman_rho": 0.5522
+      },
+      {
+        "pair": "pm25__vs__ndvi",
+        "spearman_rho": 0.5514
+      }
+    ],
+    "smod_code_shares_pct": {
+      "21": 31.66,
+      "22": 1.77,
+      "23": 3.23,
+      "30": 63.34
+    },
+    "single_proxy_baselines": {
+      "wc_impervious_share": {
+        "spearman_vs_ucvi": 0.865,
+        "top10_jaccard_vs_ucvi": 0.4049
+      },
+      "res_building_density_km2": {
+        "spearman_vs_ucvi": 0.8077,
+        "top10_jaccard_vs_ucvi": 0.5063
+      },
+      "smod_code": {
+        "spearman_vs_ucvi": 0.7696,
+        "top10_jaccard_vs_ucvi": 0.1579
+      },
+      "ndvi": {
+        "spearman_vs_ucvi": 0.8041,
+        "top10_jaccard_vs_ucvi": 0.3688
+      },
+      "lst_k": {
+        "spearman_vs_ucvi": 0.7969,
+        "top10_jaccard_vs_ucvi": 0.3041
+      },
+      "pm25": {
+        "spearman_vs_ucvi": 0.6896,
+        "top10_jaccard_vs_ucvi": 0.276
+      }
+    },
+    "beyond_density_dki_proof": {
+      "dki_n_inside": 368,
+      "dki_n_outside": 429,
+      "smod30_pct_inside": 100.0,
+      "smod30_pct_outside": 100.0,
+      "median_res_bldg_inside": 2194,
+      "median_res_bldg_outside": 2187,
+      "exposure_cliffs_delta": 0.0238,
+      "vulnerability_cliffs_delta": 0.3753,
+      "hazard_cliffs_delta": 0.3099,
+      "density_top10_overlap_with_pergub90_pct": 65.0,
+      "ucvi_top10_overlap_with_pergub90_pct": 73.75
+    }
+  },
+  "effective_weights_and_tier_restd": {
+    "pillar_effective_weights": {
+      "hazard": {
+        "sd": 5.895,
+        "variance": 34.751,
+        "nominal_weight_pct": 33.33,
+        "effective_var_share_pct": 26.41,
+        "pure_var_share_pct": 20.62
+      },
+      "exposure": {
+        "sd": 8.964,
+        "variance": 80.347,
+        "nominal_weight_pct": 33.33,
+        "effective_var_share_pct": 41.71,
+        "pure_var_share_pct": 47.67
+      },
+      "vulnerability": {
+        "sd": 7.31,
+        "variance": 53.438,
+        "nominal_weight_pct": 33.33,
+        "effective_var_share_pct": 31.88,
+        "pure_var_share_pct": 31.71
+      }
+    },
+    "hazard_subdomain_effective_weights": {
+      "thermal": {
+        "sd": 8.789,
+        "variance": 77.24,
+        "nominal_weight_pct": 33.33,
+        "effective_var_share_pct": 37.64,
+        "pure_var_share_pct": 35.03
+      },
+      "flood_runoff": {
+        "sd": 6.579,
+        "variance": 43.281,
+        "nominal_weight_pct": 33.33,
+        "effective_var_share_pct": 18.89,
+        "pure_var_share_pct": 19.63
+      },
+      "air_quality": {
+        "sd": 10.0,
+        "variance": 100.0,
+        "nominal_weight_pct": 33.33,
+        "effective_var_share_pct": 43.47,
+        "pure_var_share_pct": 45.35
+      }
+    },
+    "top_level_arithmetic_swapped_top10_tiles": 9,
+    "nested_3tier_arithmetic_mean": {
+      "spearman_rho": 0.9986,
+      "top10_jaccard": 0.9015,
+      "swapped_top10_tiles": 40
+    },
+    "restandardized_tiers_mpi_plus": {
+      "spearman_rho": 0.9955,
+      "top10_jaccard": 0.8535,
+      "swapped_top10_tiles": 61,
+      "always_top10_cells_37_weights": 215
+    },
+    "hand_p10_m_swap_sensitivity": {
+      "spearman_rho_vs_baseline": 0.9989,
+      "top10_jaccard_vs_baseline": 0.9109,
+      "swapped_top10_tiles": 36
+    },
+    "zero_inflation_and_tie_stats": {
+      "lecz_share_lt5m": {
+        "unique_values": 1574,
+        "exact_zero_pct": 78.59,
+        "z_min": 94.83,
+        "z_max": 123.89,
+        "raw_max": 1.0
+      },
+      "jrc_water_occurrence": {
+        "unique_values": 3946,
+        "exact_zero_pct": 48.89,
+        "z_min": 90.58,
+        "z_max": 118.43,
+        "raw_max": 0.913
+      },
+      "smod_code": {
+        "unique_values": 4,
+        "exact_zero_pct": 0.0,
+        "z_min": 85.99,
+        "z_max": 107.51,
+        "raw_max": 30.0
+      },
+      "res_nn_p25": {
+        "unique_values": 7719,
+        "exact_zero_pct": 0.0,
+        "z_min": 82.68,
+        "z_max": 117.32,
+        "raw_max": 825.501
+      }
+    }
+  },
+  "spatial_equity_and_urban_matching": {
+    "global_morans_i_all_7719": {
+      "ucvi_score": 0.8565,
+      "ucvi_hazard": 0.8679,
+      "ucvi_exposure": 0.8383,
+      "ucvi_vulnerability": 0.6733,
+      "pm25": 0.9936,
+      "lst_k": 0.8427
+    },
+    "dki_pergub90_threshold_matrix": {
+      "n_region": 797,
+      "morans_i": {
+        "ucvi_score": 0.5637,
+        "hazard": 0.6628,
+        "exposure": 0.5288,
+        "vulnerability": 0.5462,
+        "pm25": 0.9773
+      },
+      "threshold_matrix": [
+        {
+          "threshold_label": ">0%",
+          "n_inside": 449,
+          "n_outside": 348,
+          "median_diff_ucvi": 2.236,
+          "cliffs_delta_ucvi": 0.3839,
+          "top10_conc_ratio": 1.553,
+          "naive_p": 1.336e-20,
+          "eff_p": 8.855e-07,
+          "n_eff": 222.4,
+          "bpbd_chronic_rr": 1.837,
+          "bpbd_chronic_fisher_p": 0.004812
+        },
+        {
+          "threshold_label": ">=1%",
+          "n_inside": 418,
+          "n_outside": 379,
+          "median_diff_ucvi": 2.286,
+          "cliffs_delta_ucvi": 0.3932,
+          "top10_conc_ratio": 1.621,
+          "naive_p": 8.335e-22,
+          "eff_p": 4.001e-07,
+          "n_eff": 222.4,
+          "bpbd_chronic_rr": 2.04,
+          "bpbd_chronic_fisher_p": 0.0007559
+        },
+        {
+          "threshold_label": ">=5%",
+          "n_inside": 368,
+          "n_outside": 429,
+          "median_diff_ucvi": 1.889,
+          "cliffs_delta_ucvi": 0.3245,
+          "top10_conc_ratio": 1.597,
+          "naive_p": 2.658e-15,
+          "eff_p": 2.962e-05,
+          "n_eff": 222.4,
+          "bpbd_chronic_rr": 2.149,
+          "bpbd_chronic_fisher_p": 0.000199
+        },
+        {
+          "threshold_label": ">=10%",
+          "n_inside": 325,
+          "n_outside": 472,
+          "median_diff_ucvi": 1.85,
+          "cliffs_delta_ucvi": 0.3167,
+          "top10_conc_ratio": 1.686,
+          "naive_p": 2.858e-14,
+          "eff_p": 5.891e-05,
+          "n_eff": 222.4,
+          "bpbd_chronic_rr": 2.435,
+          "bpbd_chronic_fisher_p": 1.255e-05
+        },
+        {
+          "threshold_label": ">=25%",
+          "n_inside": 196,
+          "n_outside": 601,
+          "median_diff_ucvi": 1.461,
+          "cliffs_delta_ucvi": 0.2525,
+          "top10_conc_ratio": 1.576,
+          "naive_p": 1.078e-07,
+          "eff_p": 0.005005,
+          "n_eff": 222.4,
+          "bpbd_chronic_rr": 1.829,
+          "bpbd_chronic_fisher_p": 0.004177
+        }
+      ]
+    },
+    "dki_pergub90_pillar_eff_p": {
+      "ucvi_score": {
+        "morans_i": 0.5637,
+        "n_naive": 797,
+        "n_eff": 222.4,
+        "naive_p": 2.658e-15,
+        "eff_p": 2.962e-05
+      },
+      "ucvi_hazard": {
+        "morans_i": 0.6628,
+        "n_naive": 797,
+        "n_eff": 161.6,
+        "naive_p": 4.348e-14,
+        "eff_p": 0.0006736
+      },
+      "ucvi_exposure": {
+        "morans_i": 0.5288,
+        "n_naive": 797,
+        "n_eff": 245.6,
+        "naive_p": 0.5623,
+        "eff_p": 0.7476
+      },
+      "ucvi_vulnerability": {
+        "morans_i": 0.5462,
+        "n_naive": 797,
+        "n_eff": 233.9,
+        "naive_p": 6.041e-20,
+        "eff_p": 7.283e-07
+      }
+    },
+    "karawang_kotaku_threshold_matrix": {
+      "n_region": 1340,
+      "morans_i": {
+        "ucvi_score": 0.7852,
+        "hazard": 0.7618,
+        "exposure": 0.714,
+        "vulnerability": 0.615,
+        "pm25": 0.9968
+      },
+      "threshold_matrix": [
+        {
+          "threshold_label": ">0%",
+          "n_inside": 49,
+          "n_outside": 1291,
+          "median_diff_ucvi": 5.609,
+          "cliffs_delta_ucvi": 0.5449,
+          "top10_conc_ratio": 3.265,
+          "naive_p": 9.036e-11,
+          "eff_p": 0.02455,
+          "n_eff": 161.2
+        },
+        {
+          "threshold_label": ">=1%",
+          "n_inside": 41,
+          "n_outside": 1299,
+          "median_diff_ucvi": 5.963,
+          "cliffs_delta_ucvi": 0.5709,
+          "top10_conc_ratio": 3.415,
+          "naive_p": 4.637e-10,
+          "eff_p": 0.03068,
+          "n_eff": 161.2
+        },
+        {
+          "threshold_label": ">=5%",
+          "n_inside": 23,
+          "n_outside": 1317,
+          "median_diff_ucvi": 7.303,
+          "cliffs_delta_ucvi": 0.6664,
+          "top10_conc_ratio": 3.913,
+          "naive_p": 4.116e-08,
+          "eff_p": 0.05707,
+          "n_eff": 161.2
+        },
+        {
+          "threshold_label": ">=10%",
+          "n_inside": 12,
+          "n_outside": 1328,
+          "median_diff_ucvi": 6.965,
+          "cliffs_delta_ucvi": 0.7433,
+          "top10_conc_ratio": 4.167,
+          "naive_p": 9.078e-06,
+          "eff_p": 0.1237,
+          "n_eff": 161.2
+        }
+      ]
+    },
+    "karawang_kotaku_smod30_matched": {
+      "n_inside": 30,
+      "n_outside": 387,
+      "smod30_share_of_kotaku_pct": 73.17,
+      "smod30_share_of_controls_pct": 29.79,
+      "metrics": {
+        "ucvi_score": {
+          "median_inside": 103.875,
+          "median_outside": 102.083,
+          "median_diff": 1.792,
+          "cliffs_delta": 0.2935,
+          "naive_p": 0.00739,
+          "eff_p": 0.1999,
+          "n_eff": 95.4,
+          "morans_i": 0.6276
+        },
+        "ucvi_hazard": {
+          "median_inside": 104.607,
+          "median_outside": 101.874,
+          "median_diff": 2.733,
+          "cliffs_delta": 0.2663,
+          "naive_p": 0.01509,
+          "eff_p": 0.273,
+          "n_eff": 84.8,
+          "morans_i": 0.6621
+        },
+        "ucvi_exposure": {
+          "median_inside": 106.296,
+          "median_outside": 103.585,
+          "median_diff": 2.711,
+          "cliffs_delta": 0.3938,
+          "naive_p": 0.0003257,
+          "eff_p": 0.04614,
+          "n_eff": 128.3,
+          "morans_i": 0.5294
+        },
+        "ucvi_vulnerability": {
+          "median_inside": 102.854,
+          "median_outside": 100.726,
+          "median_diff": 2.127,
+          "cliffs_delta": 0.0872,
+          "naive_p": 0.4267,
+          "eff_p": 0.6772,
+          "n_eff": 114.2,
+          "morans_i": 0.5702
+        },
+        "pm25": {
+          "median_inside": 34.467,
+          "median_outside": 32.031,
+          "median_diff": 2.436,
+          "cliffs_delta": 0.2991,
+          "naive_p": 0.006352,
+          "eff_p": 0.8501,
+          "n_eff": 2.0,
+          "morans_i": 0.9989
+        },
+        "lst_k": {
+          "median_inside": 314.763,
+          "median_outside": 312.796,
+          "median_diff": 1.967,
+          "cliffs_delta": 0.1943,
+          "naive_p": 0.07623,
+          "eff_p": 0.4271,
+          "n_eff": 83.6,
+          "morans_i": 0.666
+        },
+        "ndvi": {
+          "median_inside": 0.354,
+          "median_outside": 0.378,
+          "median_diff": -0.024,
+          "cliffs_delta": -0.056,
+          "naive_p": 0.6099,
+          "eff_p": 0.7425,
+          "n_eff": 172.4,
+          "morans_i": 0.415
+        }
+      }
+    },
+    "within_dki_lisa_999perms": {
+      "n_dki": 797,
+      "hh_unadjusted_p05": 163,
+      "hh_unadjusted_inside": 110,
+      "hh_unadjusted_outside": 53,
+      "hh_unadjusted_or": 3.025,
+      "hh_unadjusted_fisher_p": 1.331e-09,
+      "hh_bh_fdr05": 109,
+      "hh_bh_fdr05_inside": 72,
+      "hh_bh_fdr05_outside": 37,
+      "hh_bh_fdr05_or": 2.577,
+      "hh_bh_fdr05_fisher_p": 7.708e-06
+    }
+  },
+  "local_apbd_and_qa_hygiene": {
+    "local_apbd_tiers": [
+      {
+        "municipality_group": "bekasi",
+        "cells": 1508,
+        "regional_always_top10": 28,
+        "local_baseline_top10": 151,
+        "local_always_top10_37": 24,
+        "local_mostly_top10_28_36": 60,
+        "local_sensitive_1_27": 258
+      },
+      {
+        "municipality_group": "bogor",
+        "cells": 2284,
+        "regional_always_top10": 5,
+        "local_baseline_top10": 229,
+        "local_always_top10_37": 89,
+        "local_mostly_top10_28_36": 79,
+        "local_sensitive_1_27": 222
+      },
+      {
+        "municipality_group": "depok",
+        "cells": 275,
+        "regional_always_top10": 5,
+        "local_baseline_top10": 28,
+        "local_always_top10_37": 2,
+        "local_mostly_top10_28_36": 12,
+        "local_sensitive_1_27": 47
+      },
+      {
+        "municipality_group": "dki_jakarta",
+        "cells": 797,
+        "regional_always_top10": 157,
+        "local_baseline_top10": 80,
+        "local_always_top10_37": 21,
+        "local_mostly_top10_28_36": 34,
+        "local_sensitive_1_27": 117
+      },
+      {
+        "municipality_group": "karawang",
+        "cells": 1340,
+        "regional_always_top10": 7,
+        "local_baseline_top10": 134,
+        "local_always_top10_37": 56,
+        "local_mostly_top10_28_36": 38,
+        "local_sensitive_1_27": 150
+      },
+      {
+        "municipality_group": "tangerang",
+        "cells": 1515,
+        "regional_always_top10": 15,
+        "local_baseline_top10": 152,
+        "local_always_top10_37": 17,
+        "local_mostly_top10_28_36": 59,
+        "local_sensitive_1_27": 259
+      }
+    ],
+    "priority_sensitive_activating_corner": {
+      "hazard_heavy": 257,
+      "exposure_heavy": 174,
+      "vulnerability_heavy": 269,
+      "balanced_mixed": 268
+    },
+    "qa_hygiene_notes": {
+      "dlst_local_ring_k5_positive_pct": 49.0,
+      "dlst_local_ring_k5_exact_zero_pct": 0.0,
+      "anomaly_jrc_gt_070": 32,
+      "anomaly_res_bldg_lt_10": 72,
+      "anomaly_both_criteria": 2,
+      "anomaly_unique_total": 102,
+      "res_nn_p25_median_m": 7.98,
+      "res_nn_p25_p99_m": 16.04,
+      "res_nn_p25_max_m": 825.5,
+      "bpbd_event_count_max_unit": "maximum flooded-day count across intersecting RT polygons inside hexagon (2021-2024)"
+    }
+  }
+}

@@ -1,27 +1,32 @@
 \begin{table}[htbp]
 \centering
-\caption{Held-out environmental justice audit across DKI Jakarta (Pergub 90) and Karawang (KOTAKU), 37-weight stability, and observed chronic flooding.}
+\caption{Held-out environmental justice audit across DKI Jakarta (Pergub 90) and Karawang (KOTAKU, full and urban-matched), spatially adjusted inference, and observed chronic flooding.}
 \label{tab:ucvi_environmental_justice}
 \scriptsize
 \renewcommand{\arraystretch}{1.08}
-\begin{tabular}{lcrrrrl}
+\begin{tabular}{lcrrrrrl}
 \toprule
-\textbf{Jurisdiction \& Benchmark} & \textbf{Inside / Outside} & \textbf{Median Diff} & \textbf{Cliff's delta} & \textbf{p-value} & \textbf{Top-10\% Conc.} & \textbf{37-Weight Range / Ground Check} \\
+\textbf{Jurisdiction \& Benchmark} & \textbf{Inside / Outside} & \textbf{Median Diff} & \textbf{Cliff's delta} & \textbf{p (naive)} & \textbf{p\_eff (n\_eff)} & \textbf{Top-10\% Conc.} & \textbf{37-Weight Range / Note} \\
 \midrule
-DKI Jakarta (Pergub 90): Composite UCVI (Equal Baseline) & 368 / 429 & +1.89 & +0.325 & <0.0001 & 1.60x & delta 0.11-0.40; conc. 1.46-1.76x \\
-  Environmental Hazard (H) & 368 / 429 & +1.55 & +0.310 & <0.0001 & 1.49x & -- \\
-  Residential Exposure (E) & 368 / 429 & +0.01 & +0.024 & 0.5623 & 1.41x & -- \\
-  Morphology \& Green Buffering (V) & 368 / 429 & +3.94 & +0.375 & <0.0001 & 1.49x & -- \\
-DKI Jakarta (Pergub 90): Clustered Hotspot Overlap & 345/368 vs. 350/429 & +12.2 pp & OR 3.39 & <0.0001 & -- & Local hotspot cluster odds ratio \\
-Karawang (KOTAKU): Composite UCVI (Equal Baseline) & 41 / 1299 & +5.96 & +0.571 & <0.0001 & 3.42x & delta 0.39-0.60; conc. 2.19-4.88x \\
-  Environmental Hazard (H) & 41 / 1299 & +3.74 & +0.551 & <0.0001 & 3.17x & -- \\
-  Residential Exposure (E) & 41 / 1299 & +13.86 & +0.566 & <0.0001 & 4.63x & -- \\
-  Morphology \& Green Buffering (V) & 41 / 1299 & +4.02 & +0.299 & 0.0011 & 1.46x & -- \\
-Karawang (KOTAKU): Clustered Hotspot Overlap & 9/41 vs. 74/1299 & +16.2 pp & OR 4.66 & 0.0006 & -- & Local hotspot cluster odds ratio \\
-DKI Observed BPBD Flood (>=1 day) & 147/368 vs. 159/429 & +2.9 pp & RR 1.08x & 0.4221 & OR 1.13 & Independent observed impact (2021-2024) \\
-DKI Observed BPBD Chronic Flood (>=5 days) & 59/368 vs. 32/429 & +8.6 pp & RR 2.15x & 0.0002 & OR 2.37 & Independent observed impact (2021-2024) \\
+DKI Jakarta (Pergub 90, >=5\%): Composite UCVI (Equal Baseline) & 368 / 429 & +1.89 & +0.325 & <0.0001 & <0.0001 (222) & 1.60x & delta 0.11-0.40; conc. 1.46-1.76x \\
+  Environmental Hazard (H) & 368 / 429 & +1.55 & +0.310 & <0.0001 & 0.0007 (162) & 1.49x & -- \\
+  Residential Exposure (E) & 368 / 429 & +0.01 & +0.024 & 0.5623 & 0.7476 (246) & 1.41x & -- \\
+  Morphology \& Green Buffering (V) & 368 / 429 & +3.95 & +0.375 & <0.0001 & <0.0001 (234) & 1.49x & -- \\
+DKI Jakarta (Pergub 90, >=5\%): Regional Cluster Overlap & 345/368 vs. 350/429 & +12.2 pp & OR 3.39 & <0.0001 & -- & -- & Local hotspot cluster odds ratio \\
+Karawang All (KOTAKU, >=1\%): Composite UCVI (Equal Baseline) & 41 / 1299 & +5.96 & +0.571 & <0.0001 & 0.0307 (161) & 3.42x & delta 0.39-0.60; conc. 2.20-4.88x \\
+  Environmental Hazard (H) & 41 / 1299 & +3.74 & +0.551 & <0.0001 & -- & 3.17x & -- \\
+  Residential Exposure (E) & 41 / 1299 & +13.86 & +0.566 & <0.0001 & -- & 4.63x & -- \\
+  Morphology \& Green Buffering (V) & 41 / 1299 & +4.02 & +0.299 & 0.0011 & -- & 1.46x & -- \\
+Karawang All (KOTAKU, >=1\%): Regional Cluster Overlap & 9/41 vs. 74/1299 & +16.3 pp & OR 4.66 & 0.0006 & -- & -- & Local hotspot cluster odds ratio \\
+Karawang Urban-Matched (SMOD=30): UCVI & 30 / 387 & +1.79 & +0.294 & 0.0074 & 0.1999 (95) & -- & Controls urban vs. rural plain \\
+  Urban-Matched Hazard (H) & 30 / 387 & +2.73 & +0.266 & 0.0151 & 0.2730 (85) & -- & Controls urban vs. rural plain \\
+  Urban-Matched Exposure (E) & 30 / 387 & +2.71 & +0.394 & 0.0003 & 0.0461 (128) & -- & Controls urban vs. rural plain \\
+  Urban-Matched Morphology \& Green (V) & 30 / 387 & +2.13 & +0.087 & 0.4267 & 0.6772 (114) & -- & Controls urban vs. rural plain \\
+DKI Within-City LISA (999 perms, BH-FDR) & 72/109 HH & -- & OR 2.58 & <0.0001 & BH q<0.05 & -- & Centered within DKI (non-saturated) \\
+DKI Observed BPBD Flood (>=1 day) & 147/368 vs. 159/429 & +2.9 pp & RR 1.08x & 0.4221 & -- & OR 1.13 & Independent observed impact (2021-2024) \\
+DKI Observed BPBD Chronic Flood (>=5 days) & 59/368 vs. 32/429 & +8.6 pp & RR 2.15x & 0.0002 & -- & OR 2.37 & Independent observed impact (2021-2024) \\
 \bottomrule
 \end{tabular}
 \vspace{3pt}
-\par\noindent\raggedright\scriptsize\textit{Note:} All settlement inventories are held strictly outside UCVI inputs; whole-city Depok KOTAKU is excluded. Across all 37 pillar weights (10-80\%) and all 37 hazard weights, both DKI Pergub 90 and Karawang KOTAKU maintain strictly positive, statistically significant (p < 0.05) Cliff's delta and top-10\% concentration ratios > 1.0x. Occasional flooding (>=1 day) affects Pergub 90 and non-Pergub 90 Jakarta almost equally, whereas chronic recurring flooding (>=5 days) strikes Pergub 90 tiles more than twice as often.
+\par\noindent\raggedright\scriptsize\textit{Note:} Settlement inventories are held strictly outside UCVI inputs and represent politically mediated administrative proxies (whole-city Depok KOTAKU excluded; Bekasi, Tangerang, Bogor, and Depok remain unaudited). p\_eff adjusts Mann-Whitney inference for lag-1 spatial autocorrelation via effective sample size n\_eff = n(1-I)/(1+I). DKI Pergub 90 remains strongly significant after spatial adjustment and within-DKI FDR LISA correction (note: regional LISA marks 87.2\% of DKI as saturated HH). In contrast, matching Karawang KOTAKU strictly to urban-core tiles (SMOD=30) shrinks the UCVI median gap by \textasciitilde{}70\% and eliminates the Morphology \& Green gap, demonstrating that full-Karawang disparity mixes informal status with urban-vs.-rural-plain contrast. Note: severity-tier correlation uses all overlapping Pergub 90 tiles (n=449 vs. 368 at >=5\% overlap).
 \end{table}

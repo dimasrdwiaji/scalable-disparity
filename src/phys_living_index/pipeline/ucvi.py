@@ -33,6 +33,7 @@ from ..ucvi.justice import (
     compute_hexagonal_inequality,
     run_climate_justice_audit,
 )
+from ..ucvi.review_diagnostics import run_review_diagnostics_pipeline
 from ..ucvi.validation import validate_flood_hazard
 from ..viz.ucvi_maps import DEFAULT_DPI, generate_all_ucvi_maps
 from ..viz.ucvi_tables import generate_all_ucvi_tables
@@ -250,7 +251,20 @@ def run_ucvi_pipeline(
         hazards_simplex_csv=hazards_csv,
     )
 
-    # 6. Paper-ready tables (Tables 2-7) & colorblind-safe data maps (Figures 3-6)
+    # 5b. Peer-review diagnostic re-analyses (missing-LST attrition, VIF/beyond-density,
+    # effective variance weights, urban-matched Karawang, spatial p_eff, local APBD rankings)
+    review_json = reports_dir / "ucvi_review_fixes.json"
+    run_review_diagnostics_pipeline(
+        ucvi_config_path=config_path,
+        diagnostics_parquet=diag_parquet,
+        pergub90_path=pergub90_geojson,
+        kotaku_karawang_path=kotaku_karawang_geojson,
+        gfd_parquet=gfd_parquet,
+        bpbd_parquet=bpbd_parquet,
+        output_json=review_json,
+    )
+
+    # 6. Paper-ready tables (Tables 2-8) & colorblind-safe data maps (Figures 3-6)
     tables_manifest: dict[str, dict[str, str]] = {}
     if render_tables:
         tables_manifest = generate_all_ucvi_tables(
@@ -259,6 +273,7 @@ def run_ucvi_pipeline(
             validation_json=val_json,
             diagnostics_json=diag_json,
             diagnostics_parquet=diag_parquet,
+            review_json=review_json,
             output_dir=reports_dir / "tables",
         )
 
@@ -288,6 +303,7 @@ def run_ucvi_pipeline(
             "justice_csv": str(justice_csv),
             "flood_validation_json": str(val_json),
             "diagnostics_json": str(diag_json),
+            "review_fixes_json": str(review_json),
             "pillars_simplex_csv": str(pillars_csv),
             "hazards_simplex_csv": str(hazards_csv),
         },
