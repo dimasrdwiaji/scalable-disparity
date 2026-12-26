@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\caption{Regional UCVI gradient, three-pillar medians, regional and local priority persistence, and clustered hotspots across Jabodetabek and Karawang.}
+\label{tab:ucvi_municipality_gradient}
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+\textbf{Municipality} & \textbf{Tiles} & \textbf{Median UCVI} & \textbf{P90 UCVI} & \textbf{Median H} & \textbf{Median E} & \textbf{Median V} & \textbf{Top-10\% Share} & \textbf{Always Top-10\% (37/37)} & \textbf{Local Always / Top-10\%} & \textbf{Clustered Hotspots} \\
+\midrule
+DKI Jakarta & 797 & 108.36 & 111.73 & 108.8 & 110.2 & 106.4 & 47.8\% & 157 (19.7\%) & 21 / 80 & 695 \\
+Depok & 275 & 106.44 & 109.30 & 103.2 & 109.9 & 105.8 & 17.5\% & 5 (1.8\%) & 2 / 28 & 209 \\
+Bekasi & 1,508 & 103.45 & 108.63 & 102.9 & 103.4 & 102.7 & 10.7\% & 28 (1.9\%) & 24 / 151 & 619 \\
+Tangerang & 1,515 & 102.64 & 108.31 & 101.3 & 104.4 & 103.0 & 8.0\% & 15 (1.0\%) & 17 / 152 & 467 \\
+Bogor & 2,284 & 96.94 & 105.85 & 96.1 & 100.8 & 96.4 & 1.8\% & 5 (0.2\%) & 89 / 229 & 276 \\
+Karawang & 1,340 & 96.41 & 104.09 & 98.5 & 91.4 & 97.9 & 1.5\% & 7 (0.5\%) & 56 / 134 & 83 \\
+Study Area Total & 7,719 & 101.00 & 108.56 & -- & -- & -- & 10.0\% & 217 (2.8\%) & 209 / 774 & 2,349 \\
+\bottomrule
+\end{tabular}
+}
+\vspace{3pt}
+\par\noindent\raggedright\scriptsize\textit{Note:} Computed across 7,719 urban tiles clipped strictly to Jabodetabek and Karawang (first-stage physical screening only; excludes household adaptive capacity and land subsidence). Pillars are Environmental Hazard (H), Residential Exposure (E), and Neighborhood Morphology and Green Buffering (V). Pairwise pillar Spearman rho: H-E = 0.68, H-V = 0.61, E-V = 0.56; all three pillars overlap in the top 20\% on 371 tiles (4.81\%, 6.01x independence, reflecting shared urban-core co-location). Effective variance weights (nominal 33.3\% each): E=41.7\%, V=31.9\%, H=26.4\% (inside H: $\text{PM}_{2.5}$=43.5\%, thermal=37.6\%, flood=18.9\%). Local Always / Top-10\% reports each city's own 37-weight priority list alongside the regional benchmark. Note on absolute thresholds: percentiles obscure region-wide exposure (100\% of tiles exceed the WHO $\text{PM}_{2.5}$ guideline of 15 $\mu\text{g/m}^3$; daytime surface temperature spans 24.2-55.3 $^\circ\text{C}$ (median 38.9 $^\circ\text{C}$, P90 44.2 $^\circ\text{C}$)). For archive parity only, unweighted Gini = 0.0361 and Palma = 0.2929, though ratio-scale Gini/Palma are not directly interpretable on a mean-100 interval index; use top-10\% concentration ratios instead.
+\end{table}

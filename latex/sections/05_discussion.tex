@@ -1,0 +1,57 @@
+\section{Discussion}
+
+\subsection{What First-Stage Physical Screening Adds Beyond Single Proxies and National Maps}
+A central methodological challenge in multi-hazard urban indices is separating genuine multi-dimensional screening value from simple urban-density redundancy \citep{Greco2019, Tate2012}. Across Greater Jakarta and Karawang as a whole, imperviousness (VIF = 9.71) and residential building density (VIF = 6.00) correlate strongly with UCVI because dense megacity centers co-locate concrete surfaces, daytime heat, and fine particulate matter. Yet inside mainland DKI Jakarta---where 100\% of modelled tiles share the same dense urban-core tier and \textit{Pergub~90} and formal tiles hold virtually identical residential building counts---building density alone fails to differentiate marginalized settlements ($\delta = +0.024$, $p_{\text{eff}} = 0.7476$). Incorporating small-roof compactness, tight spacing, vegetation scarcity, and multi-hazard pressures raises top-decile capture of \textit{Pergub~90} areas from 65.0\% to 73.8\% while preserving transparent component diagnostics.
+
+The symmetric flood verification reinforces why multi-hazard screening must separate fluvial and coastal terrain susceptibility from urban pluvial runoff. Regional 250~m optical flood records confirm that open elevation and drainage-height layers accurately map wide coastal and agricultural floodplains (ROC-AUC = 0.886--0.916), where sealed pavement and UCVI invert below 0.35. Inside Jakarta's engineered basin, however, pumped polders suppress routine North Jakarta inundation while narrow inland river corridors flood repeatedly in dense \textit{kampungs} \citep{Garschagen2018, Padawangi2015}. Treating those two regimes separately avoids false confidence in either single-sensor satellite records or pumped coastal lowlands, while UCVI's urban heat and $\text{PM}_{2.5}$ components address chronic exposures absent from Indonesia's \texttt{inaRISK} platform \citep{BNPB_inaRISK}.
+
+\subsection{Operational Governance: Safe Use, Local Municipal Lists, and Actionable Triage}
+Because Jakarta's flood-management history includes contested relocations of riverside \textit{kampungs} \citep{Garschagen2018} and satellite-derived deprivation maps carry real stigma risks \citep{Kuffer2021}, any operational deployment of Phase~1 UCVI requires explicit ethical boundaries before municipal uptake. Box~1 defines the non-negotiable safe-use perimeter for Phase~1 outputs.
+
+\begin{figure}[htbp]
+\centering
+\fbox{%
+\begin{minipage}{0.95\textwidth}
+\small
+\vspace{2pt}
+\noindent\textbf{Box 1. Phase~1 Permitted vs.\ Prohibited Uses and Anti-Displacement Guardrails}\\[4pt]
+\textbf{Permitted uses (first-stage screening only):} (1) Prioritizing where municipal planning (\textit{Bappeda}), disaster (\textit{BPBD}), public-works (\textit{Dinas SDA}), parks, and environmental agencies conduct field verification; (2) diagnosing whether local physical burdens are led by heat/canopy deficits, impervious runoff, or chronic air pollution; (3) supporting participatory community upgrading and green-infrastructure proposals co-designed with residents.\\[3pt]
+\textbf{Prohibited uses (strictly barred):} (1) Justifying forced eviction, slum clearance, or parcel condemnation; (2) direct formulaic municipal budget (\textit{APBD}) disbursement without field and socioeconomic verification; (3) treating hatched missing-data coastal tiles ($n = 424$) or low-BPBD polder zones in North Jakarta as flood-safe for new development.\\[3pt]
+\textbf{Mandatory safeguard prior to action:} Every prioritized hexagon must undergo administrative crosswalk to neighborhood units (\textit{Kelurahan/RW/RT}) and participatory ground validation with local residents and community leaders to incorporate household vulnerability, tenure security, and drainage reality \citep{Cutter2003, Garschagen2018, Kuffer2021}.
+\vspace{2pt}
+\end{minipage}%
+}
+\end{figure}
+
+Within these safeguards, pairing regional rankings with within-municipality (\textit{APBD}) rankings resolves metropolitan skew: rather than allowing DKI Jakarta's 72.4\% share of regional persistent hotspots to starve outer budgets, local 37-weight lists immediately surface 89 persistent local priorities in Bogor, 56 in Karawang, 24 in Bekasi, 17 in Tangerang, 21 in DKI Jakarta, and 2 in Depok. For the 968 regionally \emph{priority-sensitive} tiles (1--27 of 37 weights), planners apply a simple transparent decision rule: route tiles by their activating 80\%-weight corner rather than discarding them---sending the 269 morphology/green-activated tiles to urban forestry and cool-roof/alley shading programs, the 257 hazard-activated tiles to local drainage, heat-alert, and air-quality enforcement, the 174 exposure-activated tiles to building-code and evacuation-access reviews, and the 268 mixed tiles to joint inter-agency screening. Table~\ref{tab:post_ucvi_checklist} translates these rules into a four-step municipal workflow, including a concrete roadmap for the 72.3\% of modelled tiles outside DKI Jakarta and Karawang that currently lack held-out settlement audits.
+
+\begin{table}[htbp]
+\centering
+\caption{Four-step operational Post-UCVI screening-to-action checklist for Greater Jakarta and Karawang municipal agencies.}
+\label{tab:post_ucvi_checklist}
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.9cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Step} & \textbf{Operational Action} & \textbf{Lead Agencies} & \textbf{UCVI Input / Rule} & \textbf{Required Verification Output} \\
+\midrule
+1 & Administrative crosswalk (\textit{H3} $\to$ \textit{Kelurahan/RW/RT}) & \textit{Bappeda} \& municipal GIS units & Regional 37/37 + local \textit{APBD} top-10\% lists; flag hatched cloud-gap tiles ($n=424$) separately & Ward-level screening shortlist excluding raw parcel enforcement; explicit list of unscreened coastal gaps \\
+2 & Route by hotspot profile \& activating pillar & \textit{Dinas SDA} (flood), Parks/Housing ($V$), \textit{DLH} ($\text{PM}_{2.5}$/heat), \textit{BPBD} & Table~\ref{tab:ucvi_hotspot_typologies} profiles + activating corner for 968 priority-sensitive tiles & Agency-specific field-inspection briefs matched to physical driver (not one-size-fits-all infrastructure) \\
+3 & Participatory ground validation \& social overlay & \textit{Kelurahan/RW/RT} leaders, NGOs, \textit{Dinas Sosial}, \textit{BPBD} & Combine physical screen with household income, elderly/health data, tenure, and local pump/drainage maps & Anti-displacement sign-off (Box~1); validated intervention scope (in-situ upgrading, micro-drainage, shading) \\
+4 & Close the 72.3\% outer-city equity audit gap & Bekasi, Tangerang, Bogor, and Depok \textit{Bappeda} / Housing offices & Harmonize local \textit{SK Kumuh} sub-ward polygons (replacing whole-city layers like Depok \textit{KOTAKU}) & Audited equity baselines across all six metropolitan groups prior to multi-year regional allocation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Methodological Boundaries, Tropical Earth-Observation Limits, and Future Phase~2 Work}
+Six substantive boundaries govern the interpretation of Phase~1 UCVI and prevent overclaiming:
+\begin{enumerate}
+    \item \textbf{Physical screening vs.\ social vulnerability:} UCVI measures observable built-environment and hazard conditions and omits household income, age structure, health status, tenure security, and institutional coping capacity \citep{Cutter2003}. High-scoring formal districts and low-scoring under-serviced pockets both require socioeconomic grounding.
+    \item \textbf{Unmeasured active land subsidence and polder-failure risk:} Active coastal subsidence of 1--15+~cm/year in North Jakarta \citep{Abidin2011} is not directly captured by static elevation models. Consequently, low routine 2021--2024 municipal flood counts in North Jakarta's pumped polder zone (Figure~\ref{fig:dki_flood_regimes}b) reflect operational pumping rather than safety from seawall overtopping or catastrophic levee failure \citep{Garschagen2018}.
+    \item \textbf{Daytime dry-season surface heat vs.\ humid nighttime thermal stress:} Clear-sky daytime Landsat surface temperature captures roof and pavement heating but diverges from canopy-layer air temperature and humid nighttime heat stress, where dense masonry traps nocturnal heat and humidity shapes physiological strain \citep{Chakraborty2022, Oke2017}.
+    \item \textbf{Optical cloud gaps and missing wet-season radar:} Persistent dry-season coastal cloud cover dropped 424 in-area tiles (including 18.9\% of North Jakarta), while dry-season optical composites under-detect cloudy monsoon river floods over green rice paddies such as \textit{Karangligar} in Karawang. Synthetic aperture radar (Sentinel-1 SAR) is required to observe wet-season inundation through cloud cover.
+    \item \textbf{Multi-decadal vintage span, $\text{PM}_{2.5}$ uncertainty, and sub-kilometer dilution:} Open inputs span 2000--2025, satellite-derived $\text{PM}_{2.5}$ lacks dense local reference-grade monitor calibration across outer regencies, and $\approx 0.74\text{ km}^2$ hexagons average narrow informal alleys beside adjacent estates. Although the 30-tile outer-city spot-check confirmed low industrial-roof contamination (1/30 = 3.3\%), residual unmapped commercial roofs still warrant local inspection.
+    \item \textbf{Administrative proxy limits and unaudited outer cities:} Both \textit{Pergub~90} (covering 46.2\% of mainland DKI tiles) and Karawang \textit{KOTAKU} reflect politically mediated administrative designations rather than complete deprivation inventories \citep{Kuffer2021}, and 72.3\% of the study area (Bekasi, Tangerang, Bogor, and Depok) remains unaudited until harmonized sub-ward registries become available.
+\end{enumerate}
+
+\paragraph{Future research (Phase~2).} Four technical extensions are intentionally deferred to a dedicated Phase~2 study so that Phase~1 remains fully transparent and non-black-box: (1) integrating multi-temporal Sentinel-1 SAR inundation and InSAR ground-subsidence rates alongside humid heat-index observations; (2) spatially blocked predictive modeling (using municipality-grouped cross-validation) with neighborhood spillover lags and Shapley attribution to evaluate where interventions beyond a tile's own boundary reduce heat or runoff; (3) physically constrained greening and depaving adaptation scenarios; and (4) an interactive agency-facing spatial decision support interface linking weight sliders, ward crosswalks, and ground-validated drainage infrastructure.

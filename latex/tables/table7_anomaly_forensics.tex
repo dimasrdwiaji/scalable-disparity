@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\caption{Summary of documented physical anomalies, coastal thermal data gaps, and satellite-sensing limitations across the strictly clipped study area.}
+\label{tab:ucvi_anomaly_forensics}
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{p{3.0cm}p{2.7cm}p{4.4cm}p{4.2cm}}
+\toprule
+\textbf{Anomaly Type} & \textbf{Scope / Count} & \textbf{Primary Mechanism} & \textbf{Impact on Top Priorities} \\
+\midrule
+Cloud-gap / missing thermal data (dropped) & 424 in-area tiles (406 missing LST) & Dry-season coastal cloud cover (North Jakarta 36/190 dropped (33 missing LST), West Jakarta 26/167). Dropped DKI tiles sit lower (4.8 vs. 12.6 m) and overlap Pergub 90 more (57.1\% vs. 46.2\%) & Shown as hatched gaps on maps (not safe). k=6 spatial imputation keeps rank rho=1.0000 and 50/424 enter top-10\% \\
+Coastal fishponds \& sparse edges (retained) & 102 tiles (32 high water; 72 <10 homes; 2 meet both) & Aquaculture ponds and marsh edges inside study border (Kabupaten Karawang (41), Kabupaten Bekasi (25), Kabupaten Tangerang (21), Kabupaten Bogor (9)) & Only 1 tile in baseline top 10\%; 0 tiles in always-top-10\% (37/37) \\
+Wet-season paddy floodplains (e.g. Karangligar) & Peri-urban Karawang / Bekasi lowlands & Dry-season optical composites capture cooler green paddies and miss wet-season cloudy river floods & High flood sub-index partially offset by cooler vegetation; radar imagery planned for Phase 2 \\
+Coastal polder suppression (North Jakarta) & North + Central Jakarta (217 tiles) & Pumps and sea walls suppress routine rainfall puddles despite severe subsidence below sea level & Low routine 2021-2024 BPBD rates do not indicate safety; residual levee-failure risk remains high \\
+Diluted informal pockets \& metallic factory roofs & Sub-kilometer pockets (<10\% of 0.74 $\text{km}^2$ tile) & Small alleys averaged beside wide estates; residual bright metal roofs outside OpenStreetMap industrial tags & Motivates neighborhood-to-ward translation (Kelurahan/RW) and manual spot-checks after screening \\
+\bottomrule
+\end{tabular}
+\vspace{3pt}
+\par\noindent\raggedright\scriptsize\textit{Note:} All 102 internal coastal/low-building tiles are intentionally retained inside the 7,719-tile study clip and documented transparently rather than dropped post hoc (ADR 0007). Multi-decadal input layers span 2000-2025 (satellite floods 2000-2018; BPBD logs 2021-2024; daytime dry-season thermal/greenness composites exclude humid nighttime heat stress). Roof-spacing tail: median 7.98 m, P99 16.04 m, max 825.5 m.
+\end{table}

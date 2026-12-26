@@ -1,0 +1,53 @@
+\begin{table}[htbp]
+\centering
+\caption{Summary of peer-review diagnostics: effective variance weights, collinearity and single-proxy baselines, overlap-threshold equity stability, and local municipal priorities.}
+\label{tab:ucvi_review_diagnostics}
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+\textbf{Diagnostic Block} & \textbf{Item / Threshold / City} & \textbf{Metric 1} & \textbf{Metric 2} & \textbf{Metric 3} \\
+\midrule
+Effective Wt. (Pillar) & Environmental Hazard (H) (k=7) & Nom. 33.3\% & Eff. 26.4\% & SD 5.90 \\
+Effective Wt. (Pillar) & Residential Exposure (E) (k=2) & Nom. 33.3\% & Eff. 41.7\% & SD 8.96 \\
+Effective Wt. (Pillar) & Morphology \& Green Buffering (V) (k=3) & Nom. 33.3\% & Eff. 31.9\% & SD 7.31 \\
+Effective Wt. (Hazard) & Thermal stress (k=2) & Nom. 33.3\% & Eff. 37.6\% & SD 8.79 \\
+Effective Wt. (Hazard) & Flood and runoff (k=4) & Nom. 33.3\% & Eff. 18.9\% & SD 6.58 \\
+Effective Wt. (Hazard) & Air quality ($\text{PM}_{2.5}$) (k=1) & Nom. 33.3\% & Eff. 43.5\% & SD 10.00 \\
+Collinearity \& VIF (All 12) & Paved impervious surface share & VIF 9.71 & rho vs. UCVI 0.865 & Top-10\% J 0.405 \\
+Collinearity \& VIF (All 12) & Residential building density & VIF 6.00 & rho vs. UCVI 0.808 & Top-10\% J 0.506 \\
+Collinearity \& VIF (All 12) & Daytime surface temperature & VIF 4.68 & rho vs. UCVI 0.797 & Top-10\% J 0.304 \\
+Collinearity \& VIF (All 12) & Tree canopy greenness & VIF 4.30 & rho vs. UCVI 0.804 & Top-10\% J 0.369 \\
+Collinearity \& VIF (All 12) & Fine particulate matter ($\text{PM}_{2.5}$) & VIF 2.64 & rho vs. UCVI 0.690 & Top-10\% J 0.276 \\
+Collinearity \& VIF (All 12) & Roof spacing (tightest quartile) & VIF 2.41 & Full 12x12 in JSON & -- \\
+Collinearity \& VIF (All 12) & Urban settlement intensity & VIF 2.27 & rho vs. UCVI 0.770 & Top-10\% J 0.158 \\
+Collinearity \& VIF (All 12) & Height above nearest river channel & VIF 2.06 & Full 12x12 in JSON & -- \\
+Collinearity \& VIF (All 12) & Local urban heat anomaly & VIF 1.99 & Full 12x12 in JSON & -- \\
+Collinearity \& VIF (All 12) & Share of land below 5 m elevation & VIF 1.86 & Full 12x12 in JSON & -- \\
+Collinearity \& VIF (All 12) & Long-term surface water occurrence & VIF 1.48 & Full 12x12 in JSON & -- \\
+Collinearity \& VIF (All 12) & Small residential roof share (<50 $\text{m}^2$) & VIF 1.40 & Full 12x12 in JSON & -- \\
+Beyond Density (DKI) & Pergub 90 inside top-10\% (both 100\% urban-core) & Density 65.0\% & UCVI 73.8\% & E delta 0.024 vs V 0.375 \\
+Overlap Matrix (DKI P90) & >0\% (n=449/348) & delta +0.384 & p\_eff <0.0001 & BPBD chr RR 1.84x \\
+Overlap Matrix (DKI P90) & >=1\% (n=418/379) & delta +0.393 & p\_eff <0.0001 & BPBD chr RR 2.04x \\
+Overlap Matrix (DKI P90) & >=5\% (n=368/429) & delta +0.325 & p\_eff <0.0001 & BPBD chr RR 2.15x \\
+Overlap Matrix (DKI P90) & >=10\% (n=325/472) & delta +0.317 & p\_eff <0.0001 & BPBD chr RR 2.44x \\
+Overlap Matrix (DKI P90) & >=25\% (n=196/601) & delta +0.253 & p\_eff 0.0050 & BPBD chr RR 1.83x \\
+Overlap Matrix (Karawang) & >0\% (n=49/1291) & delta +0.545 & p\_eff 0.0246 & Top-10\% 3.27x \\
+Overlap Matrix (Karawang) & >=1\% (n=41/1299) & delta +0.571 & p\_eff 0.0307 & Top-10\% 3.42x \\
+Overlap Matrix (Karawang) & >=5\% (n=23/1317) & delta +0.666 & p\_eff 0.0571 & Top-10\% 3.91x \\
+Overlap Matrix (Karawang) & >=10\% (n=12/1328) & delta +0.743 & p\_eff 0.1237 & Top-10\% 4.17x \\
+Overlap Matrix (Karawang) & >=25\% (n=1/1339) & Underpowered & n < 3 & underpowered (n=1 < 3; max overlap 28.8\%) \\
+Industrial Roof Spot-Check & Top 30 Bekasi/Tangerang/Karawang tiles & Flagged: 1/30 & Share: 3.3\% & Audit CSV archived \\
+Local APBD Priorities & Bekasi (n=1,508) & Reg. 37/37: 28 & Local 37/37: 24 & Local Top-10\%: 151 \\
+Local APBD Priorities & Bogor (n=2,284) & Reg. 37/37: 5 & Local 37/37: 89 & Local Top-10\%: 229 \\
+Local APBD Priorities & Depok (n=275) & Reg. 37/37: 5 & Local 37/37: 2 & Local Top-10\%: 28 \\
+Local APBD Priorities & DKI Jakarta (n=797) & Reg. 37/37: 157 & Local 37/37: 21 & Local Top-10\%: 80 \\
+Local APBD Priorities & Karawang (n=1,340) & Reg. 37/37: 7 & Local 37/37: 56 & Local Top-10\%: 134 \\
+Local APBD Priorities & Tangerang (n=1,515) & Reg. 37/37: 15 & Local 37/37: 17 & Local Top-10\%: 152 \\
+\bottomrule
+\end{tabular}
+}
+\vspace{3pt}
+\par\noindent\raggedright\scriptsize\textit{Note:} Compact diagnostic appendix resolving peer-review robustness checks. Effective variance weights use the covariance matrix of standardized components. PCA across all 12 indicators yields effective rank = 6.65 (PC1 explains 39.8\% of variance). Activating 80\%-weight corner among regional priority-sensitive tiles (n=968): V-heavy=269, H-heavy=257, E-heavy=174, mixed=268.
+\end{table}

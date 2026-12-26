@@ -19,6 +19,7 @@
 \usepackage{subcaption}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usepackage{placeins}
 \usetikzlibrary{arrows.meta,positioning,fit}
 
 % --- Hyperref Setup ---
@@ -30,7 +31,7 @@
 }
 
 % --- Document Metadata ---
-\title{Working project name: Greater Jakarta Vulnerability. Final title TBD}
+\title{Mapping Urban Climate Vulnerability in Greater Jakarta and Karawang: A Transparent First-Stage Physical Screening Framework}
 
 \author{Dimas Rizqi Dwiaji, Azzadiva Sawungrana, Annisa Rizqilana}
 
@@ -41,10 +42,10 @@
 \maketitle
 
 \begin{abstract}
-\noindent\textit{[Placeholder: The abstract will be written after all empirical analyses, inequality evaluations, and spatial boundary benchmarks are completed.]}
+\noindent Rapidly urbanizing megacities face overlapping daytime surface heat, flooding, and chronic fine particulate matter ($\text{PM}_{2.5}$) exposure, yet neighborhood-scale physical screening across municipal borders remains fragmented. This study develops the Urban Climate Vulnerability Index (UCVI), a transparent, zero-machine-learning \emph{first-stage physical screening} framework applied to 7,719 strictly clipped urban hexagonal tiles ($\approx 0.74\text{ km}^2$) across Greater Jakarta (\textit{Jabodetabek}) and Karawang Regency, Indonesia (explicitly excluding household social adaptive capacity and active land subsidence, and visibly auditing 424 cloud-gap coastal tiles). Combining 12 vetted open satellite indicators across Environmental Hazard ($H$), Residential Exposure ($E$), and Neighborhood Morphology and Green Buffering ($V$) via a weakly non-compensatory Mazziotta--Pareto ($\text{MPI}^+$) rule, the analysis tests priority stability across an exhaustive 37-point interior weight grid (10--80\% per dimension) alongside effective variance weights, collinearity audits, and within-municipality rankings. Across all 37 pillar weights, 217 tiles (28.1\% of the baseline top decile; 157 in DKI Jakarta) remain persistent priorities, while local municipal rankings recover 89 persistent hotspots in Bogor and 56 in Karawang. Symmetric six-predictor flood checks separate two largely non-overlapping regimes (12-tile overlap in Jakarta): regional satellite floods track low river terrain (ROC-AUC = 0.916), whereas inner-city Jakarta disaster logs track dense built-up drainage (building density = 0.601; UCVI = 0.561; flood sub-index = 0.374). Held-out equity audits confirm that DKI Jakarta's \textit{Pergub~90} settlements endure persistently higher UCVI across all 37 weights (Cliff's $\delta = +0.325$, spatially adjusted $p_{\text{eff}} < 0.0001$) and 2.15 times the rate of chronic flooding ($\ge 5$ days), even where residential density is identical; in contrast, matching Karawang's \textit{KOTAKU} pockets to urban-core tiles cuts the median gap by 70\%, showing that rural-plain contrast drives most of Karawang's raw disparity. Because dry-season optical imagery misses humid nighttime heat, radar-detected wet-season inundation, and ongoing coastal subsidence, UCVI must be paired with strict anti-displacement guardrails and local \textit{Kelurahan/RW} verification before municipal action.
 \end{abstract}
 
-\noindent\textbf{Keywords:} \textit{[Placeholder: Keywords to be finalized after remaining sections are complete.]}
+\noindent\textbf{Keywords:} Urban climate vulnerability; physical spatial screening; environmental justice; composite sensitivity; multi-regime flood validation; Greater Jakarta (\textit{Jabodetabek}); Karawang.
 
 \vspace{1em}
 \hrule
@@ -53,16 +54,14 @@
 % --- Sections ---
 \input{sections/01_introduction}
 \input{sections/02_literature_review}
+\FloatBarrier
 \input{sections/03_materials_and_methodology}
-
-\section{Results}
-\noindent\textit{[Placeholder: Section 4 pending UCVI empirical runs (Tickets 02--06).]}
-
-\section{Discussion}
-\noindent\textit{[Placeholder: Section 5 pending empirical findings.]}
-
-\section{Conclusion}
-\noindent\textit{[Placeholder: Section 6 pending study completion.]}
+\FloatBarrier
+\input{sections/04_results}
+\FloatBarrier
+\input{sections/05_discussion}
+\FloatBarrier
+\input{sections/06_conclusion}
 
 % --- Bibliography ---
 \newpage

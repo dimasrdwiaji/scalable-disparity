@@ -4,6 +4,7 @@
 \label{tab:ucvi_environmental_justice}
 \scriptsize
 \renewcommand{\arraystretch}{1.08}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lcrrrrrl}
 \toprule
 \textbf{Jurisdiction \& Benchmark} & \textbf{Inside / Outside} & \textbf{Median Diff} & \textbf{Cliff's delta} & \textbf{p (naive)} & \textbf{p\_eff (n\_eff)} & \textbf{Top-10\% Conc.} & \textbf{37-Weight Range / Note} \\
@@ -27,6 +28,7 @@ DKI Observed BPBD Flood (>=1 day) & 147/368 vs. 159/429 & +2.9 pp & RR 1.08x & 0
 DKI Observed BPBD Chronic Flood (>=5 days) & 59/368 vs. 32/429 & +8.6 pp & RR 2.15x & 0.0002 & -- & OR 2.37 & Independent observed impact (2021-2024) \\
 \bottomrule
 \end{tabular}
+}
 \vspace{3pt}
 \par\noindent\raggedright\scriptsize\textit{Note:} Settlement inventories are held strictly outside UCVI inputs and represent politically mediated administrative proxies (whole-city Depok KOTAKU excluded; Bekasi, Tangerang, Bogor, and Depok remain unaudited). p\_eff adjusts Mann-Whitney inference for lag-1 spatial autocorrelation via effective sample size n\_eff = n(1-I)/(1+I). DKI Pergub 90 remains strongly significant after spatial adjustment and within-DKI FDR LISA correction (note: regional LISA marks 87.2\% of DKI as saturated HH). In contrast, matching Karawang KOTAKU strictly to urban-core tiles (SMOD=30) shrinks the UCVI median gap by \textasciitilde{}70\% and eliminates the Morphology \& Green gap, demonstrating that full-Karawang disparity mixes informal status with urban-vs.-rural-plain contrast. Note: severity-tier correlation uses all overlapping Pergub 90 tiles (n=449 vs. 368 at >=5\% overlap).
 \end{table}

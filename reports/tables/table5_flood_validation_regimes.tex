@@ -4,6 +4,7 @@
 \label{tab:ucvi_flood_validation}
 \scriptsize
 \renewcommand{\arraystretch}{1.08}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lcrrrrrr}
 \toprule
 \textbf{Benchmark \& Regime} & \textbf{Tiles (Flooded)} & \textbf{Flood \& Runoff} & \textbf{Mean River Ht.} & \textbf{Low River Ht. (p10)} & \textbf{Impervious \%} & \textbf{Bldg. Density} & \textbf{Composite UCVI} \\
@@ -21,6 +22,7 @@ BPBD DKI (2021-2024) --- All DKI & 797 (306; 38.4\%) & 0.374 & 0.403 & 0.539 & 0
 \quad BPBD --- Chronic (>=5 days) & 797 (91; 11.4\%) & 0.439 & 0.451 & 0.553 & 0.514 & 0.598 & 0.625 \\
 \bottomrule
 \end{tabular}
+}
 \vspace{3pt}
 \par\noindent\raggedright\scriptsize\textit{Note:} Symmetric fixed-predictor ROC-AUC matrix: zero predictor switching across rows (modeled national risk maps such as inaRISK are excluded). AUC < 0.50 reveals an inverted ranking --- explicitly separating regional floodplain/coastal terrain (GFD) from dense inner-city drainage/river logs (BPBD). Key Hanley-McNeil 95\% CIs: GFD Full Flood \& Runoff = 0.886 [95\% CI 0.874-0.899], GFD Impervious \% = 0.249 [95\% CI 0.237-0.262], GFD UCVI = 0.346 [95\% CI 0.330-0.361]; BPBD All Flood \& Runoff = 0.374 [95\% CI 0.335-0.413], BPBD Bldg. Density = 0.601 [95\% CI 0.560-0.642], BPBD UCVI = 0.561 [95\% CI 0.519-0.602]. Unclamped out-of-fold logistic Brier Skill Scores (positive even for inverted predictors) are archived in the JSON report alongside clamped scores. Inside Mainland DKI (797 tiles), GFD (n=58) and BPBD (n=306) overlap on only 12 tiles (Jaccard = 0.034). *Depok has only 2 flooded tiles out of 275 in 2000-2018 GFD (Mann-Whitney U=41.0, p=0.0245). Low routine BPBD rates in coastal North Jakarta reflect pumped polders rather than safety from subsidence or levee failure.
 \end{table}

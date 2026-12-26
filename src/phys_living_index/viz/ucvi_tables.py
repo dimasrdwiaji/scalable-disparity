@@ -193,6 +193,10 @@ def _write_table_pair(
                 cells.append(_tex_escape(raw_v))
         body_lines.append(" & ".join(cells) + r" \\")
 
+    use_resize = "p{" not in col_spec
+    tab_open = [r"\resizebox{\textwidth}{!}{%", rf"\begin{{tabular}}{{{col_spec}}}"] if use_resize else [rf"\begin{{tabular}}{{{col_spec}}}"]
+    tab_close = [r"\end{tabular}", r"}"] if use_resize else [r"\end{tabular}"]
+
     tex_lines = [
         r"\begin{table}[htbp]",
         r"\centering",
@@ -200,13 +204,13 @@ def _write_table_pair(
         rf"\label{{{label}}}",
         r"\scriptsize",
         r"\renewcommand{\arraystretch}{1.08}",
-        rf"\begin{{tabular}}{{{col_spec}}}",
+        *tab_open,
         r"\toprule",
         headers,
         r"\midrule",
         *body_lines,
         r"\bottomrule",
-        r"\end{tabular}",
+        *tab_close,
         r"\vspace{3pt}",
         rf"\par\noindent\raggedright\scriptsize\textit{{Note:}} {_tex_escape(footnote)}",
         r"\end{table}",

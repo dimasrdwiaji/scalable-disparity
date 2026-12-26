@@ -4,6 +4,7 @@
 \label{tab:ucvi_sensitivity}
 \scriptsize
 \renewcommand{\arraystretch}{1.08}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrl}
 \toprule
 \textbf{Audit Family} & \textbf{Test / Omitted Component} & \textbf{Spearman rho} & \textbf{Top-10\% Jaccard} & \textbf{Key Persistence / Shift} \\
@@ -30,6 +31,7 @@ Leave-One-Out (Top Ind.) & Drop Roof spacing (tightest quartile) & 0.9878 & 0.74
 37-Point Simplex & 37-Weight Hazard Simplex (Heat, Flood, $\text{PM}_{2.5}$: 10-80\%) & 0.9930 (0.9763-1.0000) & 0.8251 (0.6461-1.0000) & Always 37/37: 430 (55.7\% of top-10\%); Sensitive: 522 \\
 \bottomrule
 \end{tabular}
+}
 \vspace{3pt}
 \par\noindent\raggedright\scriptsize\textit{Note:} Leave-one-out checks measure index formula sensitivity, not statistical significance or physical causation. Top-10\% Jaccard is the overlap share (shared top-10\% tiles divided by the combined union of both top-10\% sets; 1.00 = identical lists). Note that the top-level $\text{MPI}^+$ penalty behaves nearly identically to a simple arithmetic mean of the three pillars (9/772 swaps); it is therefore framed as weakly non-compensatory rather than strongly penalizing single-pillar spikes. The 37-point interior weight grid evaluates every valid weight triple from 10\% to 80\% in 10\% steps (no zeros) plus the exact equal baseline (1/3, 1/3, 1/3).
 \end{table}
