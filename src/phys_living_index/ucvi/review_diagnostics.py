@@ -330,6 +330,10 @@ def compute_collinearity_and_beyond_density_audit(
 
     # Spearman correlations across standardized indicators & single-proxy baselines vs UCVI
     sp_df = mod[z_cols].corr(method="spearman")
+    spearman_matrix_12x12 = {
+        ind_cols[i]: {ind_cols[j]: round(float(sp_df.iloc[i, j]), 4) for j in range(len(ind_cols))}
+        for i in range(len(ind_cols))
+    }
     top_pairs = []
     for i in range(len(ind_cols)):
         for j in range(i + 1, len(ind_cols)):
@@ -403,6 +407,7 @@ def compute_collinearity_and_beyond_density_audit(
         "pca_explained_variance_ratio": [round(float(x), 4) for x in evr[:6]],
         "pca_cumulative_variance_ratio": [round(float(x), 4) for x in cum_evr[:6]],
         "pca_effective_rank": round(eff_rank, 2),
+        "spearman_matrix_12x12": spearman_matrix_12x12,
         "high_collinearity_pairs_abs_ge_055": top_pairs,
         "smod_code_shares_pct": smod_shares,
         "single_proxy_baselines": single_proxy,
@@ -437,6 +442,10 @@ def _variance_effective_weights(mat: np.ndarray, names: Sequence[str]) -> dict[s
 def compute_effective_weights_and_tier_restd_check(
     df_scored: pd.DataFrame,
     ucvi_cfg: dict[str, Any],
+    *,
+    pergub90_gdf: gpd.GeoDataFrame | None = None,
+    bpbd_df: pd.DataFrame | None = None,
+    crs: str = "EPSG:32748",
 ) -> dict[str, Any]:
     """Quantifies implicit hierarchy variance weights, MPI+ vs. arithmetic/nested means, and hand_p10_m swap."""
     mod = df_scored[df_scored["is_modelled"].fillna(False).astype(bool)].copy()
@@ -445,6 +454,13 @@ def compute_effective_weights_and_tier_restd_check(
 
     pillar_eff = _variance_effective_weights(mod[p_cols].to_numpy(dtype=np.float64), ("hazard", "exposure", "vulnerability"))
     hazard_eff = _variance_effective_weights(mod[h_cols].to_numpy(dtype=np.float64), ("thermal", "flood_runoff", "air_quality"))
+    # Explicit nested indicator counts (`1` vs `2` vs `4` inside Hazard; `7` vs `2` vs `3` across Pillars)
+    pillar_ind_counts = {"hazard": 7, "exposure": 2, "vulnerability": 3}
+    hazard_ind_counts = {"thermal": 2, "flood_runoff": 4, "air_quality": 1}
+    for k, cnt in pillar_ind_counts.items():
+        pillar_eff[k]["indicator_count"] = cnt
+    for k, cnt in hazard_ind_counts.items():
+        hazard_eff[k]["indicator_count"] = cnt
 
     # 3-tier nested arithmetic mean vs MPI+
     def _restd(s: pd.Series) -> pd.Series:
@@ -509,11 +525,30 @@ def compute_effective_weights_and_tier_restd_check(
         )
         rho_hp, _ = spearmanr(ref, u_hp)
         hp_top10 = set(u_hp[u_hp >= u_hp.quantile(0.90)].index)
+        entered_top10 = hp_top10 - ref_top10
+        exited_top10 = ref_top10 - hp_top10
+        inland_kota = {"Jakarta Selatan", "Jakarta Timur", "Jakarta Barat"}
+        inland_entered = int(mod.loc[list(entered_top10), "admin_name"].isin(inland_kota).sum()) if entered_top10 and "admin_name" in mod.columns else 0
+        inland_exited = int(mod.loc[list(exited_top10), "admin_name"].isin(inland_kota).sum()) if exited_top10 and "admin_name" in mod.columns else 0
         hand_p10_check = {
             "spearman_rho_vs_baseline": round(float(rho_hp), 4),
             "top10_jaccard_vs_baseline": round(len(ref_top10 & hp_top10) / max(len(ref_top10 | hp_top10), 1), 4),
-            "swapped_top10_tiles": int(len(ref_top10 - hp_top10)),
+            "swapped_top10_tiles": int(len(exited_top10)),
+            "inland_dki_entered_top10": inland_entered,
+            "inland_dki_exited_top10": inland_exited,
         }
+        if pergub90_gdf is not None and not pergub90_gdf.empty and "admin_name" in mod.columns:
+            dki_sub = mod[mod["admin_name"].isin(MAINLAND_DKI_NAMES)]
+            if len(dki_sub):
+                ov_p90 = _compute_polygon_overlap(list(dki_sub.index), pergub90_gdf, crs=crs)["overlap_share"] >= 0.05
+                p90_set = set(ov_p90[ov_p90].index)
+                hand_p10_check["pergub90_entered_top10"] = int(len(entered_top10 & p90_set))
+                hand_p10_check["pergub90_exited_top10"] = int(len(exited_top10 & p90_set))
+        if bpbd_df is not None and not bpbd_df.empty:
+            bp_al = bpbd_df.reindex(mod.index)
+            bp_any_set = set(bp_al[bp_al["bpbd_flood_any"].fillna(False).astype(bool)].index)
+            hand_p10_check["bpbd_flooded_entered_top10"] = int(len(entered_top10 & bp_any_set))
+            hand_p10_check["bpbd_flooded_exited_top10"] = int(len(exited_top10 & bp_any_set))
 
     # Sub-domain tie / zero-inflation summary
     tie_stats = {}
@@ -585,10 +620,21 @@ def compute_urban_matched_and_overlap_equity_audit(
                 bp_chr = bp_al[ev_col].fillna(0.0) >= 5.0
 
         matrix = []
+        max_ov_pct = round(100.0 * float(ov.max()), 1) if len(ov) else 0.0
         for thr in thresholds:
             ins = (ov > 0.0) if thr == 0.0 else (ov >= thr)
             n_in, n_out = int(ins.sum()), int((~ins).sum())
+            thr_lbl = ">0%" if thr == 0.0 else f">={int(thr * 100)}%"
             if n_in < 3 or n_out < 3:
+                matrix.append(
+                    {
+                        "threshold_label": thr_lbl,
+                        "n_inside": n_in,
+                        "n_outside": n_out,
+                        "underpowered": True,
+                        "note": f"underpowered (n={n_in} < 3; max overlap {max_ov_pct}%)",
+                    }
+                )
                 continue
             a = sub.loc[ins, "ucvi_score"].to_numpy()
             b = sub.loc[~ins, "ucvi_score"].to_numpy()
@@ -596,9 +642,10 @@ def compute_urban_matched_and_overlap_equity_audit(
             conc = float((a >= q90).mean()) / max(float((sub["ucvi_score"] >= q90).mean()), 1e-9)
             eff_res = _effective_n_p_value(a, b, moran_u)
             row: dict[str, Any] = {
-                "threshold_label": ">0%" if thr == 0.0 else f">={int(thr * 100)}%",
+                "threshold_label": thr_lbl,
                 "n_inside": n_in,
                 "n_outside": n_out,
+                "underpowered": False,
                 "median_diff_ucvi": round(float(np.median(a) - np.median(b)), 3),
                 "cliffs_delta_ucvi": round(compute_cliffs_delta(a, b), 4),
                 "top10_conc_ratio": round(conc, 3),
@@ -680,7 +727,7 @@ def compute_urban_matched_and_overlap_equity_audit(
     c2, d2 = int((~ins_dki & hh_fdr).sum()), int((~ins_dki & ~hh_fdr).sum())
     or_fdr, p_fdr = fisher_exact([[a2, b2], [c2, d2]])
 
-    # Also compute primary DKI Pergub 90 effective-N p-values per pillar
+    # Also compute primary DKI Pergub 90 & Full-Karawang KOTAKU effective-N p-values per pillar
     dki_pillar_eff = {}
     for col in ("ucvi_score", "ucvi_hazard", "ucvi_exposure", "ucvi_vulnerability"):
         mi = _global_morans_i(dki[col].to_numpy(dtype=np.float64), dki_edge)
@@ -690,11 +737,23 @@ def compute_urban_matched_and_overlap_equity_audit(
             mi,
         )
 
+    krw_edge = build_h3_k1_edge_index(list(krw.index))
+    ins_krw_arr = ins_krw_all.to_numpy(dtype=bool)
+    krw_pillar_eff = {}
+    for col in ("ucvi_score", "ucvi_hazard", "ucvi_exposure", "ucvi_vulnerability"):
+        mi = _global_morans_i(krw[col].to_numpy(dtype=np.float64), krw_edge)
+        krw_pillar_eff[col] = _effective_n_p_value(
+            krw.loc[ins_krw_arr, col].to_numpy(),
+            krw.loc[~ins_krw_arr, col].to_numpy(),
+            mi,
+        )
+
     return {
         "global_morans_i_all_7719": global_moran_all,
         "dki_pergub90_threshold_matrix": _run_region(dki, pergub90_gdf, "dki_pergub90"),
         "dki_pergub90_pillar_eff_p": dki_pillar_eff,
         "karawang_kotaku_threshold_matrix": _run_region(krw, kotaku_krw_gdf, "karawang_kotaku"),
+        "karawang_kotaku_pillar_eff_p": krw_pillar_eff,
         "karawang_kotaku_smod30_matched": {
             "n_inside": int(ins30.sum()),
             "n_outside": int((~ins30).sum()),
@@ -798,6 +857,125 @@ def compute_within_municipality_rankings(df_diag: pd.DataFrame) -> dict[str, Any
     }
 
 
+def compute_industrial_roof_spotcheck(
+    df_diag: pd.DataFrame,
+    *,
+    buildings_parquet: str | Path | None = "data/interim/layers/buildings.parquet",
+    per_city_top_n: int = 10,
+    output_csv: str | Path | None = None,
+) -> dict[str, Any]:
+    """
+    Reproducible 30-tile industrial/metallic-roof audit (`R10`): selects the top `per_city_top_n`
+    highest-UCVI top-10% tiles in Bekasi, Tangerang, and Karawang (up to 30 tiles total),
+    merges OSM non-residential wall/footprint removal diagnostics from `buildings.parquet`,
+    and flags tiles with high non-residential building share (>=20%) or suspected unmasked
+    large-roof thermal anomalies (mean residential roof >=150 m^2 or dLST >=+3.0 C with <300 homes).
+    """
+    mod = df_diag[df_diag["is_modelled"].fillna(False).astype(bool)].copy()
+    q90 = float(mod["ucvi_score"].quantile(0.90))
+    top_mod = mod[mod["ucvi_score"] >= q90].copy()
+
+    bldg_extra: pd.DataFrame | None = None
+    if buildings_parquet and Path(buildings_parquet).exists():
+        b_df = pd.read_parquet(buildings_parquet)
+        if b_df.index.name != "h3_index" and "h3_index" in b_df.columns:
+            b_df = b_df.set_index("h3_index")
+        keep_cols = [
+            c
+            for c in ("footprint_area_m2", "net_res_footprint_m2", "removed_nonres_wall_m2")
+            if c in b_df.columns
+        ]
+        if keep_cols:
+            bldg_extra = b_df[keep_cols]
+
+    selected_parts = []
+    for muni in ("bekasi", "tangerang", "karawang"):
+        sub = top_mod[top_mod["municipality_group"] == muni].sort_values("ucvi_score", ascending=False).head(per_city_top_n)
+        if not sub.empty:
+            selected_parts.append(sub)
+    if not selected_parts:
+        return {"n_audited": 0, "flagged_suspected_industrial": 0, "by_municipality": {}, "tiles": []}
+
+    sel = pd.concat(selected_parts)
+    if bldg_extra is not None:
+        sel = sel.join(bldg_extra, how="left")
+
+    records = []
+    for h3_id, row in sel.iterrows():
+        lat, lon = h3.cell_to_latlng(str(h3_id))
+        b_tot = float(row.get("building_count", np.nan))
+        b_res = float(row.get("residential_building_count", np.nan))
+        non_res_cnt_pct = round(100.0 * max(0.0, 1.0 - b_res / max(b_tot, 1.0)), 2) if np.isfinite(b_tot) and b_tot > 0 else 0.0
+        fp_tot = float(row.get("footprint_area_m2", np.nan))
+        rem_wall = float(row.get("removed_nonres_wall_m2", np.nan))
+        net_res_fp = float(row.get("net_res_footprint_m2", np.nan))
+        mean_res_fp = round(net_res_fp / max(b_res, 1.0), 1) if (np.isfinite(net_res_fp) and np.isfinite(b_res) and b_res > 0) else None
+        osm_removed_area_pct = round(100.0 * rem_wall / max(fp_tot, 1.0), 2) if (np.isfinite(rem_wall) and np.isfinite(fp_tot) and fp_tot > 0) else None
+        lst_c = round(float(row["lst_k"]) - 273.15, 2)
+        dlst = round(float(row["dlst_local_ring_k5"]), 2)
+        ndvi = round(float(row["ndvi"]), 3)
+        res_lt50 = round(100.0 * float(row["res_share_lt50"]), 1)
+
+        flag_reasons = []
+        if non_res_cnt_pct >= 20.0:
+            flag_reasons.append("high_osm_nonres_count")
+        if osm_removed_area_pct is not None and osm_removed_area_pct >= 20.0:
+            flag_reasons.append("high_osm_nonres_area")
+        if mean_res_fp is not None and mean_res_fp >= 150.0:
+            flag_reasons.append("large_mean_roof_ge150m2")
+        if dlst >= 3.0 and (np.isfinite(b_res) and b_res < 300):
+            flag_reasons.append("hot_sparse_residential_outlier")
+
+        records.append(
+            {
+                "h3_index": str(h3_id),
+                "municipality_group": str(row["municipality_group"]),
+                "admin_display": standardize_admin_display(str(row.get("admin_name", ""))),
+                "lat": round(float(lat), 5),
+                "lon": round(float(lon), 5),
+                "ucvi_score": round(float(row["ucvi_score"]), 2),
+                "hotspot_typology": str(row.get("hotspot_typology", "")),
+                "lst_c": lst_c,
+                "dlst_c": dlst,
+                "ndvi": ndvi,
+                "res_buildings": int(round(b_res)) if np.isfinite(b_res) else None,
+                "nonres_count_pct": non_res_cnt_pct,
+                "osm_removed_area_pct": osm_removed_area_pct,
+                "mean_res_roof_m2": mean_res_fp,
+                "small_roof_lt50_pct": res_lt50,
+                "suspected_industrial_roof_flag": bool(len(flag_reasons) > 0),
+                "flag_reasons": ";".join(flag_reasons) if flag_reasons else "none",
+            }
+        )
+
+    rec_df = pd.DataFrame(records)
+    if output_csv is not None:
+        out_p = Path(output_csv)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        rec_df.to_csv(out_p, index=False, lineterminator="\n")
+
+    by_muni = {}
+    for mk, grp in rec_df.groupby("municipality_group"):
+        by_muni[str(mk)] = {
+            "n_audited": int(len(grp)),
+            "n_flagged": int(grp["suspected_industrial_roof_flag"].sum()),
+            "median_res_buildings": int(round(float(grp["res_buildings"].median()))),
+            "median_lst_c": round(float(grp["lst_c"].median()), 2),
+            "median_mean_roof_m2": round(float(grp["mean_res_roof_m2"].dropna().median()), 1)
+            if grp["mean_res_roof_m2"].notna().any()
+            else None,
+        }
+
+    return {
+        "n_audited": int(len(rec_df)),
+        "flagged_suspected_industrial": int(rec_df["suspected_industrial_roof_flag"].sum()),
+        "flagged_share_pct": round(100.0 * float(rec_df["suspected_industrial_roof_flag"].mean()), 1),
+        "by_municipality": by_muni,
+        "spotcheck_csv": str(output_csv) if output_csv is not None else None,
+        "tiles": records,
+    }
+
+
 def run_review_diagnostics_pipeline(
     *,
     ucvi_config_path: str | Path = "configs/ucvi.yaml",
@@ -806,6 +984,8 @@ def run_review_diagnostics_pipeline(
     kotaku_karawang_path: str | Path = "data/validation/kotaku_sk_kumuh_karawang.geojson",
     gfd_parquet: str | Path = "data/validation/gfd_flood_h3_res8.parquet",
     bpbd_parquet: str | Path = "data/validation/bpbd_dki_flood_h3_res8.parquet",
+    buildings_parquet: str | Path | None = "data/interim/layers/buildings.parquet",
+    spotcheck_csv: str | Path | None = "reports/ucvi_industrial_roof_spotcheck_30tiles.csv",
     output_json: str | Path = "reports/ucvi_review_fixes.json",
 ) -> dict[str, Any]:
     """Runs all Phase 1 review-fix diagnostic re-analyses offline and writes LF JSON report."""
@@ -834,19 +1014,26 @@ def run_review_diagnostics_pipeline(
         "collinearity_and_beyond_density": compute_collinearity_and_beyond_density_audit(
             df, ucvi_cfg, pergub90_gdf=p90, crs=crs
         ),
-        "effective_weights_and_tier_restd": compute_effective_weights_and_tier_restd_check(df, ucvi_cfg),
+        "effective_weights_and_tier_restd": compute_effective_weights_and_tier_restd_check(
+            df, ucvi_cfg, pergub90_gdf=p90, bpbd_df=bpbd_df, crs=crs
+        ),
         "spatial_equity_and_urban_matching": compute_urban_matched_and_overlap_equity_audit(
             df, p90, krw, bpbd_df=bpbd_df, crs=crs
         )
         if (p90 is not None and krw is not None)
         else {},
         "local_apbd_and_qa_hygiene": compute_within_municipality_rankings(df),
+        "industrial_roof_spotcheck_30tiles": compute_industrial_roof_spotcheck(
+            df,
+            buildings_parquet=buildings_parquet,
+            output_csv=spotcheck_csv,
+        ),
     }
 
     out = Path(output_json)
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(json.dumps(payload, indent=2) + "\n")
+        fh.write(json.dumps(payload, indent=2, allow_nan=False) + "\n")
     logger.info("Wrote review-fix diagnostics -> %s", out)
     return payload
 

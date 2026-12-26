@@ -89,9 +89,12 @@
         "iqr": 5.915,
         "cv": null,
         "nonzero_pct": 100.0,
+        "positive_pct": 100.0,
+        "min_c": 24.15,
         "median_c": 38.87,
         "p10_c": 34.28,
-        "p90_c": 44.22
+        "p90_c": 44.22,
+        "max_c": 55.32
       },
       "dlst_local_ring_k5": {
         "p10": -2.274,
@@ -99,7 +102,8 @@
         "p90": 2.463,
         "iqr": 2.251,
         "cv": null,
-        "nonzero_pct": 49.0
+        "nonzero_pct": 100.0,
+        "positive_pct": 49.0
       },
       "jrc_water_occurrence": {
         "p10": 0.0,
@@ -107,7 +111,8 @@
         "p90": 0.002,
         "iqr": 0.0,
         "cv": 7.4263,
-        "nonzero_pct": 51.11
+        "nonzero_pct": 51.11,
+        "positive_pct": 51.11
       },
       "hand_mean_m": {
         "p10": 0.742,
@@ -115,7 +120,8 @@
         "p90": 22.055,
         "iqr": 7.649,
         "cv": 1.7874,
-        "nonzero_pct": 99.99
+        "nonzero_pct": 99.99,
+        "positive_pct": 99.99
       },
       "lecz_share_lt5m": {
         "p10": 0.0,
@@ -123,7 +129,8 @@
         "p90": 0.703,
         "iqr": 0.0,
         "cv": 2.3621,
-        "nonzero_pct": 21.41
+        "nonzero_pct": 21.41,
+        "positive_pct": 21.41
       },
       "wc_impervious_share": {
         "p10": 0.043,
@@ -131,7 +138,8 @@
         "p90": 0.85,
         "iqr": 0.538,
         "cv": 0.8151,
-        "nonzero_pct": 99.2
+        "nonzero_pct": 99.2,
+        "positive_pct": 99.2
       },
       "pm25": {
         "p10": 22.777,
@@ -140,6 +148,7 @@
         "iqr": 9.472,
         "cv": 0.2528,
         "nonzero_pct": 100.0,
+        "positive_pct": 100.0,
         "above_who_aqg_15_pct": 100.0,
         "above_who_it1_35_pct": 28.68
       },
@@ -149,7 +158,8 @@
         "p90": 3240.78,
         "iqr": 1615.007,
         "cv": 0.9152,
-        "nonzero_pct": 100.0
+        "nonzero_pct": 100.0,
+        "positive_pct": 100.0
       },
       "smod_code": {
         "p10": 21.0,
@@ -157,7 +167,8 @@
         "p90": 30.0,
         "iqr": 9.0,
         "cv": 0.1585,
-        "nonzero_pct": 100.0
+        "nonzero_pct": 100.0,
+        "positive_pct": 100.0
       },
       "res_share_lt50": {
         "p10": 0.238,
@@ -165,7 +176,8 @@
         "p90": 0.522,
         "iqr": 0.126,
         "cv": 0.3621,
-        "nonzero_pct": 99.99
+        "nonzero_pct": 99.99,
+        "positive_pct": 99.99
       },
       "res_nn_p25": {
         "p10": 6.198,
@@ -173,7 +185,8 @@
         "p90": 9.382,
         "iqr": 1.416,
         "cv": 2.2726,
-        "nonzero_pct": 100.0
+        "nonzero_pct": 100.0,
+        "positive_pct": 100.0
       },
       "ndvi": {
         "p10": 0.206,
@@ -181,7 +194,8 @@
         "p90": 0.57,
         "iqr": 0.197,
         "cv": 0.3527,
-        "nonzero_pct": 99.75
+        "nonzero_pct": 100.0,
+        "positive_pct": 99.75
       }
     },
     "municipality_top_prevalence": {

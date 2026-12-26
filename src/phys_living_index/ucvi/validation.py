@@ -534,7 +534,13 @@ def _evaluate_predictor_against_target(
     roc_auc = float(roc_auc_score(y_bin, s))
     n_neg = int(n - n_pos)
     auc_ci = _hanley_mcneil_ci(roc_auc, n_pos, n_neg)
-    mw_u_stat, mw_p_val = mannwhitneyu(s[y_bin == 1], s[y_bin == 0], alternative="two-sided")
+    mw_u_out: float | None = None
+    mw_p_out: float | None = None
+    if np.unique(s).size > 1:
+        mw_u_stat, mw_p_val = mannwhitneyu(s[y_bin == 1], s[y_bin == 0], alternative="two-sided")
+        if np.isfinite(mw_u_stat) and np.isfinite(mw_p_val):
+            mw_u_out = round(float(mw_u_stat), 1)
+            mw_p_out = float(mw_p_val)
 
     probs = _calibrated_oof_probabilities(s, y_bin, seed=seed, clamp_negative_slope=True)
     brier = float(brier_score_loss(y_bin, probs))
@@ -577,8 +583,8 @@ def _evaluate_predictor_against_target(
         "roc_auc": round(roc_auc, 4),
         "roc_auc_ci95_low": auc_ci[0] if auc_ci is not None else None,
         "roc_auc_ci95_high": auc_ci[1] if auc_ci is not None else None,
-        "mw_u": round(float(mw_u_stat), 1),
-        "mw_p": float(mw_p_val),
+        "mw_u": mw_u_out,
+        "mw_p": mw_p_out,
         "brier_score": round(brier, 4),
         "brier_climatology": round(brier_clim, 4),
         "brier_skill_score": round(bss, 4),
@@ -1062,7 +1068,7 @@ def run_flood_validation_pipeline(
     out = Path(report_path)
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(json.dumps(report, indent=2) + "\n")
+        fh.write(json.dumps(report, indent=2, allow_nan=False) + "\n")
     logger.info("Wrote flood validation report -> %s", out)
     return report
 

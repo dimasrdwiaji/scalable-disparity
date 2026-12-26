@@ -107,13 +107,16 @@ _TEX_SPECIAL_MAP: dict[str, str] = {
 
 
 def _tex_escape(text: Any) -> str:
-    """Single-pass LaTeX escaping with clean math formatting for PM2.5, MPI+, m^2, km^2, and em-dash."""
+    """Single-pass LaTeX escaping with clean math formatting for PM2.5, MPI+, m^2, km^2, ug/m3, degC, dagger, and em-dash."""
     s = str(text)
     placeholders = [
         ("PM2.5", "\x00PM25\x00"),
         ("MPI+", "\x00MPIP\x00"),
         ("km^2", "\x00KM2\x00"),
         ("m^2", "\x00M2\x00"),
+        ("ug/m3", "\x00UGM3\x00"),
+        ("°C", "\x00DEGC\x00"),
+        ("†", "\x00DAGGER\x00"),
         ("—", "\x00EMDASH\x00"),
     ]
     for tok, ph in placeholders:
@@ -125,6 +128,9 @@ def _tex_escape(text: Any) -> str:
     s = s.replace("\x00MPIP\x00", r"$\text{MPI}^+$")
     s = s.replace("\x00KM2\x00", r"$\text{km}^2$")
     s = s.replace("\x00M2\x00", r"$\text{m}^2$")
+    s = s.replace("\x00UGM3\x00", r"$\mu\text{g/m}^3$")
+    s = s.replace("\x00DEGC\x00", r"$^\circ\text{C}$")
+    s = s.replace("\x00DAGGER\x00", r"$\dagger$")
     s = s.replace("\x00EMDASH\x00", "---")
     return s
 
@@ -178,7 +184,13 @@ def _write_table_pair(
     headers = " & ".join(rf"\textbf{{{_tex_escape(c)}}}" for c in df.columns) + r" \\"
     body_lines = []
     for _, row in df.iterrows():
-        cells = [_tex_escape(row[c]) for c in df.columns]
+        cells = []
+        for c in df.columns:
+            raw_v = str(row[c])
+            if raw_v.startswith("  "):
+                cells.append(r"\quad " + _tex_escape(raw_v[2:]))
+            else:
+                cells.append(_tex_escape(raw_v))
         body_lines.append(" & ".join(cells) + r" \\")
 
     tex_lines = [
@@ -282,6 +294,19 @@ def build_table2_municipality_gradient(
             f"thermal={_round_half_up(he['thermal']['effective_var_share_pct'], 1)}%, "
             f"flood={_round_half_up(he['flood_runoff']['effective_var_share_pct'], 1)}%)."
         )
+    ind_sp = diag.get("pillar_overlap", {}).get("indicator_uniformity_and_spread", {})
+    lst_sp = ind_sp.get("lst_k", {})
+    lst_note = (
+        f"; daytime surface temperature spans {_round_half_up(lst_sp['min_c'], 1)}-{_round_half_up(lst_sp['max_c'], 1)} °C "
+        f"(median {_round_half_up(lst_sp['median_c'], 1)} °C, P90 {_round_half_up(lst_sp['p90_c'], 1)} °C)"
+        if lst_sp.get("min_c") is not None and lst_sp.get("max_c") is not None
+        else (
+            f"; daytime surface temperature median {_round_half_up(lst_sp['median_c'], 1)} °C "
+            f"(P10-P90: {_round_half_up(lst_sp['p10_c'], 1)}-{_round_half_up(lst_sp['p90_c'], 1)} °C)"
+            if lst_sp.get("median_c") is not None
+            else ""
+        )
+    )
     footnote = (
         f"Computed across {n_mod:,} urban tiles clipped strictly to Jabodetabek and Karawang "
         "(first-stage physical screening only; excludes household adaptive capacity and land subsidence). "
@@ -293,7 +318,7 @@ def build_table2_municipality_gradient(
         f"({_round_half_up(venn['all_three_pillars_pct'], 2)}%, {_round_half_up(venn['all_three_lift_vs_independence'], 2)}x independence, reflecting shared urban-core co-location)."
         f"{eff_note} "
         "Local Always / Top-10% reports each city's own 37-weight priority list alongside the regional benchmark. "
-        f"Note on absolute thresholds: percentiles obscure region-wide air-pollution exposure (all tiles exceed the WHO PM2.5 guideline of 15 ug/m3). "
+        f"Note on absolute thresholds: percentiles obscure region-wide exposure (100% of tiles exceed the WHO PM2.5 guideline of 15 ug/m3{lst_note}). "
         f"For archive parity only, unweighted Gini = {_round_half_up(ineq['gini_unweighted'], 4)} and Palma = {_round_half_up(ineq['palma_unweighted'], 4)}, "
         "though ratio-scale Gini/Palma are not directly interpretable on a mean-100 interval index; use top-10% concentration ratios instead."
     )
@@ -498,9 +523,13 @@ def build_table4_hotspot_typologies(
             }
         )
 
-    share_sum = sum(float(_round_half_up(r["share_pct"], 1)) for r in top_rows)
+    share_sum = sum(float(_round_half_up(100.0 * r["cells"] / max(n_top, 1), 1)) for r in top_rows)
     always_typs = diag["hotspot_typologies"].get("always_top10_no_regrets", {}).get("typologies", [])
-    always_note = "; ".join(f"{r['typology']}: {r['cells']} ({_round_half_up(r['share_pct'], 1)}%)" for r in always_typs)
+    always_tot = max(sum(int(r["cells"]) for r in always_typs), 1)
+    always_note = "; ".join(
+        f"{r['typology']}: {r['cells']} ({_round_half_up(100.0 * r['cells'] / always_tot, 1)}%)"
+        for r in always_typs
+    )
     footnote = (
         f"Deterministic, zero-ML profiles for the {n_top:,} baseline top-10% UCVI tiles "
         f"(displayed profile percentages sum to {_round_half_up(share_sum, 1)}% due to rounding). "
@@ -646,12 +675,14 @@ def build_table6_environmental_justice(
     eq_p = diag["simplex_priority_persistence"]["pillars"]["equity_disparity_stability"]
 
     dki_eff_map: dict[str, Any] = {}
+    krw_eff_map: dict[str, Any] = {}
     krw_mat_p: dict[str, Any] = {}
     krw_smod30: dict[str, Any] = {}
     lisa_fdr: dict[str, Any] = {}
     if review and "spatial_equity_and_urban_matching" in review:
         sem = review["spatial_equity_and_urban_matching"]
         dki_eff_map = sem.get("dki_pergub90_pillar_eff_p", {})
+        krw_eff_map = sem.get("karawang_kotaku_pillar_eff_p", {})
         for r in sem.get("karawang_kotaku_threshold_matrix", {}).get("threshold_matrix", []):
             if r.get("threshold_label") == ">=1%":
                 krw_mat_p = r
@@ -681,6 +712,9 @@ def build_table6_environmental_justice(
             p_eff_txt = "--"
             if j_key == "dki_pergub90_audit" and metric_col in dki_eff_map:
                 ep = dki_eff_map[metric_col]
+                p_eff_txt = f"{_fmt_p(ep['eff_p'])} ({_round_half_up(ep['n_eff'], 0)})"
+            elif j_key == "karawang_kotaku_audit" and metric_col in krw_eff_map:
+                ep = krw_eff_map[metric_col]
                 p_eff_txt = f"{_fmt_p(ep['eff_p'])} ({_round_half_up(ep['n_eff'], 0)})"
             elif j_key == "karawang_kotaku_audit" and metric_col == "ucvi_score" and krw_mat_p:
                 p_eff_txt = f"{_fmt_p(krw_mat_p['eff_p'])} ({_round_half_up(krw_mat_p['n_eff'], 0)})"
@@ -924,10 +958,12 @@ def build_table8_review_diagnostics(
     ):
         for k, v in src.items():
             lbl = PILLAR_PLAIN_LABELS.get(k, SUBDOMAIN_PLAIN_LABELS.get(k, k))
+            k_cnt = v.get("indicator_count")
+            lbl_with_k = f"{lbl} (k={k_cnt})" if k_cnt is not None else lbl
             rows.append(
                 {
                     "Diagnostic Block": tier_lbl,
-                    "Item / Threshold / City": lbl,
+                    "Item / Threshold / City": lbl_with_k,
                     "Metric 1": f"Nom. {_round_half_up(v['nominal_weight_pct'], 1)}%",
                     "Metric 2": f"Eff. {_round_half_up(v['effective_var_share_pct'], 1)}%",
                     "Metric 3": f"SD {_round_half_up(v['sd'], 2)}",
@@ -935,18 +971,17 @@ def build_table8_review_diagnostics(
             )
 
     col = review.get("collinearity_and_beyond_density", {})
-    vif_map = {r["indicator"]: r["vif"] for r in col.get("vif_table", [])}
-    for ind_key in ("wc_impervious_share", "res_building_density_km2", "smod_code", "ndvi", "lst_k", "pm25"):
-        sp = col.get("single_proxy_baselines", {}).get(ind_key)
-        if not sp:
-            continue
+    sp_base = col.get("single_proxy_baselines", {})
+    for vif_row in col.get("vif_table", []):
+        ind_key = vif_row["indicator"]
+        sp = sp_base.get(ind_key)
         rows.append(
             {
-                "Diagnostic Block": "Collinearity & Single Proxy",
+                "Diagnostic Block": "Collinearity & VIF (All 12)",
                 "Item / Threshold / City": INDICATOR_PLAIN_LABELS.get(ind_key, ind_key),
-                "Metric 1": f"VIF {_round_half_up(vif_map.get(ind_key, 0.0), 2)}",
-                "Metric 2": f"rho vs. UCVI {_round_half_up(sp['spearman_vs_ucvi'], 3)}",
-                "Metric 3": f"Top-10% J {_round_half_up(sp['top10_jaccard_vs_ucvi'], 3)}",
+                "Metric 1": f"VIF {_round_half_up(vif_row.get('vif'), 2)}",
+                "Metric 2": f"rho vs. UCVI {_round_half_up(sp['spearman_vs_ucvi'], 3)}" if sp else "Full 12x12 in JSON",
+                "Metric 3": f"Top-10% J {_round_half_up(sp['top10_jaccard_vs_ucvi'], 3)}" if sp else "--",
             }
         )
 
@@ -968,6 +1003,17 @@ def build_table8_review_diagnostics(
         ("Overlap Matrix (Karawang)", "karawang_kotaku_threshold_matrix"),
     ):
         for r in sem.get(blk_key, {}).get("threshold_matrix", []):
+            if r.get("underpowered"):
+                rows.append(
+                    {
+                        "Diagnostic Block": blk_lbl,
+                        "Item / Threshold / City": f"{r['threshold_label']} (n={r['n_inside']}/{r['n_outside']})",
+                        "Metric 1": "Underpowered",
+                        "Metric 2": "n < 3",
+                        "Metric 3": r.get("note", "Underpowered"),
+                    }
+                )
+                continue
             extra = (
                 f"BPBD chr RR {_round_half_up(r['bpbd_chronic_rr'], 2)}x"
                 if r.get("bpbd_chronic_rr") is not None
@@ -982,6 +1028,18 @@ def build_table8_review_diagnostics(
                     "Metric 3": extra,
                 }
             )
+
+    sc = review.get("industrial_roof_spotcheck_30tiles", {})
+    if sc.get("n_audited", 0) > 0:
+        rows.append(
+            {
+                "Diagnostic Block": "Industrial Roof Spot-Check",
+                "Item / Threshold / City": f"Top {sc['n_audited']} Bekasi/Tangerang/Karawang tiles",
+                "Metric 1": f"Flagged: {sc['flagged_suspected_industrial']}/{sc['n_audited']}",
+                "Metric 2": f"Share: {_round_half_up(sc['flagged_share_pct'], 1)}%",
+                "Metric 3": "Audit CSV archived",
+            }
+        )
 
     for r in review.get("local_apbd_and_qa_hygiene", {}).get("local_apbd_tiers", []):
         mk = r["municipality_group"]

@@ -792,8 +792,8 @@ def render_fig6_dki_flood_regimes(
     overlap_hex = dki_hex[dki_hex["gfd_flooded_any"] & dki_hex["bpbd_flood_any"]]
     n_ov = int(len(overlap_hex))
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 6.6))
-    fig.subplots_adjust(left=0.02, right=0.98, top=0.86, bottom=0.16, wspace=0.06)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 6.9))
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.87, bottom=0.20, wspace=0.06)
     bounds = tuple(dki_adm.total_bounds)
 
     # Panel (a): GFD 250 m Satellite Flood Record
@@ -803,6 +803,16 @@ def render_fig6_dki_flood_regimes(
     if not gfd_pos.empty:
         gfd_pos.plot(ax=ax1, color="#0072b2", edgecolor="#004c77", linewidth=0.25, zorder=3)
     n_drop_dki = _plot_dropped_tiles(ax1, dki_dropped, zorder=4)
+    n_drop_dki_lst = (
+        int(dki_dropped["lst_k"].isna().sum())
+        if (dki_dropped is not None and not dki_dropped.empty and "lst_k" in dki_dropped.columns)
+        else n_drop_dki
+    )
+    drop_dki_label = (
+        f"Missing data — not safe (n={n_drop_dki}; {n_drop_dki_lst} LST)"
+        if n_drop_dki_lst != n_drop_dki
+        else f"Missing data — not safe (n={n_drop_dki})"
+    )
     p90_gdf.boundary.plot(ax=ax1, color="#1a1a1a", linewidth=0.55, alpha=0.85, zorder=5)
     dki_adm.boundary.plot(ax=ax1, color="#4a515a", linewidth=0.9, linestyle="--", zorder=6)
     _style_map_axis(ax1, bounds, pad_frac=0.05)
@@ -825,7 +835,7 @@ def render_fig6_dki_flood_regimes(
                 edgecolor="#52606d",
                 hatch="////",
                 lw=0.4,
-                label=f"Missing LST — not safe (n={n_drop_dki})",
+                label=drop_dki_label,
             )
         )
     ax1.legend(
@@ -866,24 +876,38 @@ def render_fig6_dki_flood_regimes(
         )
     p90_gdf.boundary.plot(ax=ax2, color="#1a1a1a", linewidth=0.55, alpha=0.85, zorder=5)
     dki_adm.boundary.plot(ax=ax2, color="#4a515a", linewidth=0.9, linestyle="--", zorder=6)
+    # Prominent on-map polder-warning hatch & boundary directly over North Jakarta (Jakarta Utara)
+    polder_adm = dki_adm[dki_adm["clean_name"] == "Jakarta Utara"]
+    if not polder_adm.empty:
+        polder_adm.plot(
+            ax=ax2,
+            facecolor="none",
+            edgecolor="#b26a00",
+            hatch="....",
+            linewidth=1.55,
+            linestyle=(0, (4, 2)),
+            zorder=6.5,
+        )
     _style_map_axis(ax2, bounds, pad_frac=0.05)
     ax2.set_title(
         f"(b) Municipal Flood Logs: BPBD DKI (2021-2024; n={len(occ_fl) + len(chr_fl)} flooded, {len(chr_fl)} chronic)",
         pad=6,
         fontsize=9.0,
     )
-    # Prominent coastal polder warning box over open bay whitespace (upper-left)
-    ax2.text(
-        0.03,
-        0.97,
-        "Pumped polder zone (North Jakarta):\nlow routine floods ≠ safe from\nsubsidence or sea-wall/levee risk",
-        transform=ax2.transAxes,
+    # Place warning callout over open Jakarta Bay (top-center) with arrow pointing directly to North Jakarta polder zone
+    ax2.annotate(
+        "North Jakarta pumped polder zone:\nlow routine floods ≠ safe from\nsubsidence or sea-wall/levee risk",
+        xy=(0.74, 0.86),
+        xytext=(0.45, 0.975),
+        xycoords="axes fraction",
+        textcoords="axes fraction",
         va="top",
-        ha="left",
-        fontsize=6.6,
+        ha="center",
+        fontsize=6.3,
         fontweight="bold",
         color="#663c00",
-        bbox={"boxstyle": "round,pad=0.32", "fc": "#fff8e1", "ec": "#b26a00", "lw": 0.9, "alpha": 0.96},
+        bbox={"boxstyle": "round,pad=0.30", "fc": "#fff8e1", "ec": "#b26a00", "lw": 0.95, "alpha": 0.96},
+        arrowprops={"arrowstyle": "-|>", "color": "#b26a00", "lw": 1.35, "connectionstyle": "arc3,rad=-0.12"},
         zorder=10,
     )
     handles_2 = [
@@ -891,6 +915,13 @@ def render_fig6_dki_flood_regimes(
         mpatches.Patch(facecolor="#56b4e9", edgecolor="#2b7ea8", lw=0.4, label=f"Occasional 1-4 Days (n={len(occ_fl)})"),
         mpatches.Patch(facecolor="#e4e6ea", edgecolor="#aaaaaa", lw=0.4, label="Not Flooded in BPBD Logs"),
         mpatches.Patch(facecolor="none", edgecolor="#1a1a1a", lw=1.0, label="Pergub 90 Settlement Boundary"),
+        mpatches.Patch(
+            facecolor="#fff8e1",
+            edgecolor="#b26a00",
+            hatch="....",
+            lw=1.0,
+            label="North Jakarta Polder Zone (pumps/levee)",
+        ),
     ]
     if n_ov > 0:
         handles_2.append(
@@ -913,7 +944,7 @@ def render_fig6_dki_flood_regimes(
                 edgecolor="#52606d",
                 hatch="////",
                 lw=0.4,
-                label=f"Missing LST — not safe (n={n_drop_dki})",
+                label=drop_dki_label,
             )
         )
     ax2.legend(
@@ -925,7 +956,7 @@ def render_fig6_dki_flood_regimes(
         facecolor="white",
         framealpha=1.0,
         edgecolor="#cccccc",
-        fontsize=6.9,
+        fontsize=6.6,
     )
 
     # Crisp Kota labels on both panels

@@ -229,6 +229,8 @@ def test_run_ucvi_pipeline_end_to_end_tables_and_maps(tmp_path):
             assert bad_tok not in tex_txt, f"Raw code token {bad_tok} leaked into {t_key}"
         assert "Built Sensitivity" not in tex_txt
         assert "Physical Vulnerability" not in tex_txt
+        assert "†" not in tex_txt, f"Unescaped raw Unicode dagger in {t_key}"
+        assert "ug/m3" not in tex_txt, f"Unformatted ASCII ug/m3 in {t_key}"
         assert "\r" not in tex_txt
         # Balanced LaTeX braces check
         depth = 0
@@ -265,6 +267,12 @@ def test_run_ucvi_pipeline_end_to_end_tables_and_maps(tmp_path):
     t8_txt = Path(out["tables"]["table8"]["tex"]).read_text(encoding="utf-8")
     assert "Effective Wt." in t8_txt
     assert "Local APBD Priorities" in t8_txt
+    assert "(k=7)" in t8_txt
+
+    # Strict RFC-8259 JSON check (zero bare NaN/Infinity tokens across emitted JSON reports)
+    for j_key in ("flood_validation_json", "review_fixes_json", "diagnostics_json"):
+        j_txt = Path(out["artifacts"][j_key]).read_text(encoding="utf-8")
+        assert re.search(r":\s*(NaN|Infinity|-Infinity)\b", j_txt) is None, f"Invalid JSON token in {j_key}"
 
     t7_txt = Path(out["tables"]["table7"]["tex"]).read_text(encoding="utf-8")
     assert "42-tile study clip" in t7_txt

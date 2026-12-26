@@ -279,6 +279,9 @@ def run_climate_justice_audit(
             continue
         u_stat, p_val = mannwhitneyu(a, b, alternative="two-sided")
         delta = compute_cliffs_delta(a, b)
+        u_out = round(float(u_stat), 1) if np.isfinite(u_stat) else None
+        p_out = float(f"{p_val:.3e}") if np.isfinite(p_val) else None
+        d_out = round(delta, 4) if np.isfinite(delta) else None
 
         reg_q90 = float(sub[col].quantile(0.90))
         in_top10_rate = float((a >= reg_q90).mean())
@@ -291,16 +294,16 @@ def run_climate_justice_audit(
             "median_outside": round(float(np.median(b)), 3),
             "iqr_outside": round(float(np.quantile(b, 0.75) - np.quantile(b, 0.25)), 3),
             "median_diff": round(float(np.median(a) - np.median(b)), 3),
-            "mannwhitney_u": round(float(u_stat), 1),
-            "mannwhitney_p": float(f"{p_val:.3e}"),
-            "cliffs_delta": round(delta, 4),
+            "mannwhitney_u": u_out,
+            "mannwhitney_p": p_out,
+            "cliffs_delta": d_out,
             "top10_share_inside": round(in_top10_rate, 4),
-            "top10_concentration_ratio": round(conc_ratio, 3),
+            "top10_concentration_ratio": round(conc_ratio, 3) if np.isfinite(conc_ratio) else None,
         }
 
         if severity_col and "severity_weighted" in ov.columns:
             sev_df = pd.DataFrame({"val": sub[col], "sev": ov["severity_weighted"]}).dropna()
-            if len(sev_df) >= 5 and sev_df["sev"].nunique() > 1:
+            if len(sev_df) >= 5 and sev_df["sev"].nunique() > 1 and sev_df["val"].nunique() > 1:
                 rho_s, p_s = spearmanr(sev_df["sev"], sev_df["val"])
                 entry["severity_spearman_rho"] = round(float(rho_s), 4)
                 entry["severity_spearman_p"] = float(f"{p_s:.3e}")

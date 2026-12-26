@@ -247,16 +247,19 @@ def compute_pillar_overlap_summary(
                 if col not in ("dlst_local_ring_k5", "lst_k") and abs(mean_v) > 1e-9
                 else None
             ),
-            "nonzero_pct": round(100.0 * float((s > 0).mean()), 2),
+            "nonzero_pct": round(100.0 * float((s != 0).mean()), 2),
+            "positive_pct": round(100.0 * float((s > 0).mean()), 2),
         }
         if col == "pm25":
             entry["above_who_aqg_15_pct"] = round(100.0 * float((s > 15.0).mean()), 2)
             entry["above_who_it1_35_pct"] = round(100.0 * float((s > 35.0).mean()), 2)
         elif col == "lst_k":
             c_vals = s - 273.15
+            entry["min_c"] = round(float(c_vals.min()), 2)
             entry["median_c"] = round(float(c_vals.median()), 2)
             entry["p10_c"] = round(float(c_vals.quantile(0.10)), 2)
             entry["p90_c"] = round(float(c_vals.quantile(0.90)), 2)
+            entry["max_c"] = round(float(c_vals.max()), 2)
         indicator_spread[col] = entry
 
     # Municipal top-20% prevalence shares

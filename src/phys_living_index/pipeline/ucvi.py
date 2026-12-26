@@ -44,7 +44,7 @@ logger = logging.getLogger(__name__)
 def _write_json_lf(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(json.dumps(payload, indent=2) + "\n")
+        fh.write(json.dumps(payload, indent=2, allow_nan=False) + "\n")
 
 
 def run_ucvi_pipeline(
@@ -254,6 +254,7 @@ def run_ucvi_pipeline(
     # 5b. Peer-review diagnostic re-analyses (missing-LST attrition, VIF/beyond-density,
     # effective variance weights, urban-matched Karawang, spatial p_eff, local APBD rankings)
     review_json = reports_dir / "ucvi_review_fixes.json"
+    spotcheck_csv = reports_dir / "ucvi_industrial_roof_spotcheck_30tiles.csv"
     run_review_diagnostics_pipeline(
         ucvi_config_path=config_path,
         diagnostics_parquet=diag_parquet,
@@ -261,6 +262,8 @@ def run_ucvi_pipeline(
         kotaku_karawang_path=kotaku_karawang_geojson,
         gfd_parquet=gfd_parquet,
         bpbd_parquet=bpbd_parquet,
+        buildings_parquet=Path(layer_dir) / "buildings.parquet",
+        spotcheck_csv=spotcheck_csv,
         output_json=review_json,
     )
 
