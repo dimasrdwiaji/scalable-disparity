@@ -16,6 +16,15 @@ from .data import (
     ensure_ucvi_hydro_impervious_layers,
     load_ucvi_config,
 )
+from .diagnostics import (
+    LOO_INTERPRETATION_TAG,
+    assign_hotspot_typologies,
+    compute_leave_one_out_influence,
+    compute_pillar_overlap_summary,
+    compute_simplex_priority_persistence,
+    run_diagnostics_pipeline,
+    summarize_by_municipality,
+)
 from .justice import (
     assign_municipalities,
     build_h3_k1_edge_index,
@@ -43,6 +52,7 @@ from .validation import (
 )
 
 __all__ = [
+    "LOO_INTERPRETATION_TAG",
     "SpatialBlockFold",
     "aggregate_bpbd_flood_to_h3",
     "apply_strict_admin_clip",
@@ -50,6 +60,7 @@ __all__ = [
     "assert_no_inarisk_layers",
     "assert_no_raw_coordinates",
     "assess_hex_resolution",
+    "assign_hotspot_typologies",
     "assign_municipalities",
     "audit_observed_floods_by_settlement",
     "build_gfd_flood_layer",
@@ -58,7 +69,10 @@ __all__ = [
     "compute_cliffs_delta",
     "compute_dist_coast_km",
     "compute_hexagonal_inequality",
+    "compute_leave_one_out_influence",
     "compute_mpi_plus",
+    "compute_pillar_overlap_summary",
+    "compute_simplex_priority_persistence",
     "compute_ucvi_composite",
     "ensure_ucvi_hydro_impervious_layers",
     "fetch_bpbd_dki_flood_geojson",
@@ -70,7 +84,9 @@ __all__ = [
     "normalize_percentile_mpi",
     "run_climate_justice_audit",
     "run_composite_sensitivity",
+    "run_diagnostics_pipeline",
     "run_flood_validation_pipeline",
+    "summarize_by_municipality",
     "summarize_spatial_block_cv",
     "validate_flood_hazard",
 ]

@@ -467,14 +467,15 @@ def run_ticket03_cli(argv: Sequence[str] | None = None) -> dict[str, Any]:
 
     out_json = Path(args.audit_json)
     out_json.parent.mkdir(parents=True, exist_ok=True)
-    out_json.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    with open(out_json, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(payload, indent=2) + "\n")
 
     # Compact per-group CSV summary
     rows = []
     for bench_name, audit_obj in [("dki_pergub90", dki_audit), ("karawang_kotaku", krw_audit)]:
         for col, stats in audit_obj["metrics"].items():
             rows.append({"benchmark": bench_name, "metric": col, **stats})
-    pd.DataFrame(rows).to_csv(args.summary_csv, index=False)
+    pd.DataFrame(rows).to_csv(args.summary_csv, index=False, lineterminator="\n")
     logger.info("Wrote %s and %s", out_json, args.summary_csv)
     return payload
 

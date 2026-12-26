@@ -1025,7 +1025,8 @@ def run_flood_validation_pipeline(
 
     out = Path(report_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    with open(out, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(report, indent=2) + "\n")
     logger.info("Wrote flood validation report -> %s", out)
     return report
 
