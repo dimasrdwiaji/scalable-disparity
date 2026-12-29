@@ -1,0 +1,31 @@
+\begin{table}[htbp]
+\centering
+\caption{Policy and equity alignment of open-data UCVI scores against held-out settlement inventories in DKI Jakarta (Pergub 90) and Karawang (KOTAKU, full and urban-core matched), with spatially adjusted inference and observed flooding.}
+\label{tab:lean_policy_alignment}
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcrrrrr}
+\toprule
+\textbf{Jurisdiction \& Dimension} & \textbf{Inside / Outside} & \textbf{Median Diff} & \textbf{Effect Size} & \textbf{p (naive)} & \textbf{$p_{\text{eff}}$ ($n_{\text{eff}}$)} & \textbf{Top-10\% Conc.} \\
+\midrule
+DKI Jakarta (Pergub 90, $\ge$5\% overlap): Composite UCVI & 368 / 429 & +1.89 & $\delta = +$0.325 & <0.0001 & <0.0001 (222) & 1.60x \\
+\quad Environmental Hazard (H) & 368 / 429 & +1.55 & $\delta = +$0.310 & <0.0001 & 0.0007 (162) & 1.49x \\
+\quad Residential Exposure (E) & 368 / 429 & +0.01 & $\delta = +$0.024 & 0.5623 & 0.7476 (246) & 1.41x \\
+\quad Morphology \& Green Buffering (V) & 368 / 429 & +3.95 & $\delta = +$0.375 & <0.0001 & <0.0001 (234) & 1.49x \\
+Karawang All (KOTAKU, $\ge$1\% overlap): Composite UCVI & 41 / 1299 & +5.96 & $\delta = +$0.571 & <0.0001 & 0.0307 (161) & 3.42x \\
+\quad Environmental Hazard (H) & 41 / 1299 & +3.74 & $\delta = +$0.551 & <0.0001 & 0.0269 (181) & 3.17x \\
+\quad Residential Exposure (E) & 41 / 1299 & +13.86 & $\delta = +$0.566 & <0.0001 & 0.0116 (224) & 4.63x \\
+\quad Morphology \& Green Buffering (V) & 41 / 1299 & +4.02 & $\delta = +$0.299 & 0.0011 & 0.1105 (320) & 1.46x \\
+Karawang Urban-Core Matched: Composite UCVI & 30 / 387 & +1.79 & $\delta = +$0.294 & 0.0074 & 0.1999 (95) & -- \\
+\quad Urban-Matched Hazard (H) & 30 / 387 & +2.73 & $\delta = +$0.266 & 0.0151 & 0.2730 (85) & -- \\
+\quad Urban-Matched Exposure (E) & 30 / 387 & +2.71 & $\delta = +$0.394 & 0.0003 & 0.0461 (128) & -- \\
+\quad Urban-Matched Morphology \& Green (V) & 30 / 387 & +2.13 & $\delta = +$0.087 & 0.4267 & 0.6772 (114) & -- \\
+DKI Observed BPBD Flood ($\ge$1 day, 2021-2024) & 147/368 vs. 159/429 & +2.9 pp & RR 1.08x & 0.4221 & -- & OR 1.13 \\
+DKI Observed BPBD Chronic Flood ($\ge$5 days) & 59/368 vs. 32/429 & +8.6 pp & RR 2.15x & 0.0002 & -- & OR 2.37 \\
+\bottomrule
+\end{tabular}
+}
+\vspace{3pt}
+\par\noindent\raggedright\scriptsize\textit{Note:} Settlement inventories were held strictly outside UCVI inputs and serve as politically mediated administrative policy benchmarks (whole-city Depok KOTAKU was excluded; Bekasi, Tangerang, Bogor, and Depok currently lack sub-ward audits). Cliff's $\delta$ measures non-parametric dominance (-1 to +1); RR and OR denote risk ratio and odds ratio. $p_{\text{eff}}$ adjusts Mann-Whitney inference for hexagonal spatial clustering via lag-1 effective sample size $n_{\text{eff}}$ = n(1-I)/(1+I) using Global Moran's I. Inside DKI Jakarta, both groups occupy 100\% urban-core tiles with virtually equal residential counts (median 2,194 vs. 2,187 homes/tile), and UCVI top-decile capture of Pergub 90 reaches 73.8\% compared with 65.0\% for building density alone. Official Pergub 90 severity tiers (n=449 overlapping tiles) showed negligible correlation with observed chronic flood days (Spearman $\rho$ = -0.041, p = 0.3890).
+\end{table}

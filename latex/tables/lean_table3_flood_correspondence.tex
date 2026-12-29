@@ -1,0 +1,28 @@
+\begin{table}[htbp]
+\centering
+\caption{Symmetric six-predictor correspondence (ROC-AUC) with observed regional satellite floods (GFD, 2000-2018) and municipal Jakarta flood logs (BPBD, 2021-2024).}
+\label{tab:lean_flood_correspondence}
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcrrrrrr}
+\toprule
+\textbf{Observed Flood Record \& Regime} & \textbf{Tiles (Flooded)} & \textbf{Flood \& Runoff} & \textbf{Mean River Ht.} & \textbf{Low River Ht. (p10)} & \textbf{Impervious \%} & \textbf{Bldg. Density} & \textbf{Composite UCVI} \\
+\midrule
+Satellite Floods (GFD 250 m) --- Full Region & 7,719 (1,232; 16.0\%) & 0.886 & 0.916 & 0.623 & 0.249 & 0.260 & 0.346 \\
+\quad Within Tangerang & 1,515 (195; 12.9\%) & 0.919 & 0.895 & 0.638 & 0.199 & 0.207 & 0.360 \\
+\quad Within Bekasi & 1,508 (400; 26.5\%) & 0.891 & 0.889 & 0.645 & 0.184 & 0.248 & 0.242 \\
+\quad Within Karawang & 1,340 (558; 41.6\%) & 0.874 & 0.844 & 0.605 & 0.305 & 0.393 & 0.405 \\
+\quad Within DKI Jakarta & 797 (58; 7.3\%) & 0.820 & 0.755 & 0.585 & 0.197 & 0.240 & 0.359 \\
+\quad Within Bogor & 2,284 (19; 0.8\%) & 0.764 & 0.820 & 0.581 & 0.493 & 0.511 & 0.564 \\
+\quad Within Depok* & 275 (2; 0.7\%) & 0.075 & 0.452 & 0.436 & 0.104 & 0.159 & 0.114 \\
+Municipal Logs (BPBD DKI, 2021-2024) --- All DKI & 797 (306; 38.4\%) & 0.374 & 0.403 & 0.539 & 0.519 & 0.601 & 0.561 \\
+\quad Coastal Polder Zone (North + Central) & 217 (31; 14.3\%) & 0.491 & 0.393 & 0.488 & 0.579 & 0.667 & 0.657 \\
+\quad Inland River Zone (South + East + West) & 580 (275; 47.4\%) & 0.459 & 0.491 & 0.567 & 0.501 & 0.534 & 0.544 \\
+\quad Chronic Recurring Floods ($\ge$5 days) & 797 (91; 11.4\%) & 0.439 & 0.451 & 0.553 & 0.514 & 0.598 & 0.625 \\
+\bottomrule
+\end{tabular}
+}
+\vspace{3pt}
+\par\noindent\raggedright\scriptsize\textit{Note:} Values are symmetric ROC-AUC discrimination scores (0.50 = random chance; <0.50 = inverted ranking) evaluated identically across all six predictors without predictor switching. Modeled national hazard rasters (inaRISK) were excluded to avoid circular validation. Selected 95\% confidence intervals: GFD Full Flood \& Runoff = 0.886 (0.874-0.899), Impervious \% = 0.249 (0.237-0.262), Composite UCVI = 0.346 (0.330-0.361); BPBD All Flood \& Runoff = 0.374 (0.335-0.413), Bldg. Density = 0.601 (0.560-0.642), Composite UCVI = 0.561 (0.519-0.602). Inside mainland DKI Jakarta (797 tiles), GFD (n=58) and BPBD (n=306) overlap on only 12 tiles (Jaccard overlap = 0.034). *Depok recorded only 2 flooded tiles out of 275 in GFD (Mann-Whitney U = 41.0, p = 0.0245). Low routine BPBD prevalence in North Jakarta reflects active pumping and seawalls rather than low coastal subsidence or levee risk.
+\end{table}

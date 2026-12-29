@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+\centering
+\caption{Regional and within-municipality UCVI screening summaries across Jabodetabek and Karawang, alongside single-layer imperviousness and building-density comparisons.}
+\label{tab:lean_municipal_summary}
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrccc}
+\toprule
+\textbf{Municipality / Baseline} & \textbf{Urban Tiles} & \textbf{Median UCVI} & \textbf{Median H / E / V} & \textbf{Regional Top-10\%} & \textbf{Local Top-10\% (Cutoff)} \\
+\midrule
+DKI Jakarta & 797 & 108.36 & 108.8 / 110.2 / 106.4 & 381 (47.8\%) & 80 ($\ge$111.73) \\
+Depok & 275 & 106.44 & 103.2 / 109.9 / 105.8 & 48 (17.5\%) & 28 ($\ge$109.30) \\
+Bekasi & 1,508 & 103.45 & 102.9 / 103.4 / 102.7 & 161 (10.7\%) & 151 ($\ge$108.63) \\
+Tangerang & 1,515 & 102.64 & 101.2 / 104.4 / 103.0 & 121 (8.0\%) & 152 ($\ge$108.31) \\
+Bogor & 2,284 & 96.94 & 96.1 / 100.8 / 96.4 & 41 (1.8\%) & 229 ($\ge$105.85) \\
+Karawang & 1,340 & 96.41 & 98.5 / 91.4 / 97.9 & 20 (1.5\%) & 134 ($\ge$104.09) \\
+Study Area Total & 7,719 & 101.00 & -- & 772 (10.0\%) & 774 (by city) \\
+\quad Single-Layer Check: Impervious Cover & 7,719 & $\rho$ = 0.865 & vs. 12-layer UCVI & Overlap 0.405 & Tracks urban core \\
+\quad Single-Layer Check: Building Density & 7,719 & $\rho$ = 0.808 & vs. 12-layer UCVI & Overlap 0.506 & Tracks urban core \\
+\bottomrule
+\end{tabular}
+}
+\vspace{3pt}
+\par\noindent\raggedright\scriptsize\textit{Note:} Computed across 7,719 complete urban tiles clipped strictly to Jabodetabek and Karawang (excluding 424 incomplete tiles, 406 missing dry-season surface temperature). Pillars are Environmental Hazard (H), Residential Exposure (E), and Neighborhood Morphology and Green Buffering (V). Inter-pillar Spearman $\rho$: H-E = 0.68, H-V = 0.61, E-V = 0.56; within Hazard, flood susceptibility correlates weakly with daytime heat (0.19) and $\text{PM}_{2.5}$ (0.11). Single-layer checks report Spearman rank correlation and top-decile Jaccard overlap (shared top-10\% tiles divided by union) against composite UCVI. Absolute physical context: 100\% of tiles exceed the WHO annual $\text{PM}_{2.5}$ guideline of 15 $\mu\text{g/m}^3$ (17.6-65.3 $\mu\text{g/m}^3$, median 29.6 $\mu\text{g/m}^3$); dry-season daytime surface temperature spans 24.2-55.3 $^\circ\text{C}$ (median 38.9 $^\circ\text{C}$, 90th percentile 44.2 $^\circ\text{C}$).
+\end{table}

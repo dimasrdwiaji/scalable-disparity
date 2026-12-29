@@ -18,9 +18,7 @@
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{xcolor}
-\usepackage{tikz}
 \usepackage{placeins}
-\usetikzlibrary{arrows.meta,positioning,fit}
 
 % --- Hyperref Setup ---
 \hypersetup{
@@ -31,7 +29,7 @@
 }
 
 % --- Document Metadata ---
-\title{Mapping Urban Climate Vulnerability in Greater Jakarta and Karawang: A Transparent First-Stage Physical Screening Framework}
+\title{Evaluating Free Open Geospatial Data for Neighbourhood-Scale Physical Climate Screening in Greater Jakarta and Karawang: Capabilities, Boundaries, and Planning Implications}
 
 \author{Dimas Rizqi Dwiaji, Azzadiva Sawungrana, Annisa Rizqilana}
 
@@ -42,10 +40,10 @@
 \maketitle
 
 \begin{abstract}
-\noindent Rapidly urbanizing megacities face overlapping daytime surface heat, flooding, and chronic fine particulate matter ($\text{PM}_{2.5}$) exposure, yet neighborhood-scale physical screening across municipal borders remains fragmented. This study develops the Urban Climate Vulnerability Index (UCVI), a transparent, zero-machine-learning \emph{first-stage physical screening} framework applied to 7,719 strictly clipped urban hexagonal tiles ($\approx 0.74\text{ km}^2$) across Greater Jakarta (\textit{Jabodetabek}) and Karawang Regency, Indonesia (explicitly excluding household social adaptive capacity and active land subsidence, and visibly auditing 424 cloud-gap coastal tiles). Combining 12 vetted open satellite indicators across Environmental Hazard ($H$), Residential Exposure ($E$), and Neighborhood Morphology and Green Buffering ($V$) via a weakly non-compensatory Mazziotta--Pareto ($\text{MPI}^+$) rule, the analysis tests priority stability across an exhaustive 37-point interior weight grid (10--80\% per dimension) alongside effective variance weights, collinearity audits, and within-municipality rankings. Across all 37 pillar weights, 217 tiles (28.1\% of the baseline top decile; 157 in DKI Jakarta) remain persistent priorities, while local municipal rankings recover 89 persistent hotspots in Bogor and 56 in Karawang. Symmetric six-predictor flood checks separate two largely non-overlapping regimes (12-tile overlap in Jakarta): regional satellite floods track low river terrain (ROC-AUC = 0.916), whereas inner-city Jakarta disaster logs track dense built-up drainage (building density = 0.601; UCVI = 0.561; flood sub-index = 0.374). Held-out equity audits confirm that DKI Jakarta's \textit{Pergub~90} settlements endure persistently higher UCVI across all 37 weights (Cliff's $\delta = +0.325$, spatially adjusted $p_{\text{eff}} < 0.0001$) and 2.15 times the rate of chronic flooding ($\ge 5$ days), even where residential density is identical; in contrast, matching Karawang's \textit{KOTAKU} pockets to urban-core tiles cuts the median gap by 70\%, showing that rural-plain contrast drives most of Karawang's raw disparity. Because dry-season optical imagery misses humid nighttime heat, radar-detected wet-season inundation, and ongoing coastal subsidence, UCVI must be paired with strict anti-displacement guardrails and local \textit{Kelurahan/RW} verification before municipal action.
+\noindent Globally available open Earth observation and geospatial datasets offer an accessible means of characterizing neighbourhood-scale physical environmental conditions where local data are scarce, yet their practical reliability across heterogeneous cities requires empirical evaluation. Here, twelve vetted open satellite and mapping layers were assessed across 7,719 urban hexagonal tiles ($\approx 0.74\text{ km}^2$) in Greater Jakarta (\textit{Jabodetabek}) and Karawang Regency, Indonesia, using a simple three-pillar Urban Climate Vulnerability Index (UCVI) strictly as an analytical instrument rather than a standalone risk model. The screening covered physical conditions only and excluded household social capacity, active coastal land subsidence, humid nighttime heat, and wet-season radar inundation. Regionally, the twelve-layer composite tracked impervious cover ($\rho = 0.865$) and building density ($\rho = 0.808$) closely, while flood susceptibility diverged from daytime heat ($\rho = 0.19$) and fine particulate matter ($\text{PM}_{2.5}$; $\rho = 0.11$), and dry-season cloud cover excluded 424 coastal-skewed tiles (18.9\% of North Jakarta). Against observed floods, open terrain indicators discriminated regional satellite inundation accurately (area under the curve = 0.886--0.916), whereas municipal Jakarta flood logs overlapped satellite floods on only 12 tiles (3.4\%) and inverted predictor rankings (flood sub-index = 0.374; building density = 0.601) due to pumped coastal polders. Against held-out settlement registries, DKI Jakarta's \textit{Pergub~90} settlements exhibited worse morphology and green buffering ($\delta = +0.375$, spatially adjusted $p_{\text{eff}} < 0.0001$) and 2.15 times higher chronic flooding ($\ge 5$ days) despite identical building density, whereas matching Karawang's \textit{KOTAKU} tiles to urban cores cut the median gap by 70\% and eliminated the morphology difference ($p_{\text{eff}} = 0.677$). Separating hotspots into five physical profiles under local municipal cutoffs further distinguished multi-hazard cores in DKI Jakarta from exposure- and green-deficit growth fronts in Bogor and Karawang. Free open geospatial data are therefore useful for initial comparative screening when paired with blind-spot disclosure, local verification, and safe-use boundaries.
 \end{abstract}
 
-\noindent\textbf{Keywords:} Urban climate vulnerability; physical spatial screening; environmental justice; composite sensitivity; multi-regime flood validation; Greater Jakarta (\textit{Jabodetabek}); Karawang.
+\noindent\textbf{Keywords:} Open geospatial data; Earth observation evaluation; urban climate vulnerability; physical spatial screening; flood validation; Greater Jakarta (\textit{Jabodetabek}); Karawang.
 
 \vspace{1em}
 \hrule
